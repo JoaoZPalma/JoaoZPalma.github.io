@@ -1,0 +1,37 @@
+---
+// Shown by GitHub Pages for any address that doesn't exist: the unexplored
+// corner of the quest map, and its dragon. No scripts.
+import Layout from '../layouts/Layout.astro';
+
+const page = {
+  path: '/404.html',
+  title: "Here be dragons | Palma's Illuminated Codex",
+  description: 'This page is off the map.',
+  missing: true,
+};
+const regular = 'font-family: AtlantisText, AtlantisFallback; font-weight: 400;';
+const bold = 'font-family: AtlantisText, AtlantisFallback; font-weight: 700;';
+---
+
+<Layout page={page}>
+  <main class="bg-bg min-h-screen w-full flex items-center justify-center p-4 text-darker_secondary">
+    <div class="w-full max-w-[640px] border-6 md:border-16 border-darker_secondary bg-primary text-center">
+      <div class="lost-map border-b-6 border-darker_secondary" aria-hidden="true">
+        <div class="lost-dragon"></div>
+      </div>
+      <div class="p-5 md:p-8">
+        <h1 class="text-4xl max-[359px]:text-[2rem] md:text-6xl leading-none" style="font-family: AtlantisText, AtlantisFallback; font-weight: 900; text-shadow: 4px 4px 0 var(--color-darker_primary);">
+          HERE BE DRAGONS
+        </h1>
+        <p class="mt-4 text-2xl leading-snug text-balance" style={regular}>
+          <strong>Error 404:</strong> this page is off the map. Either the link was miscopied by a tired scribe, or the dragon ate it.
+        </p>
+        <p class="mt-1 text-xl italic" style={regular}>(it was probably the scribe)</p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xl md:text-2xl leading-none" style={bold}>
+          <a href="/" class="border-6 border-secondary bg-darker_primary hover:bg-lighter_button px-4 py-3 transition-colors">Back to the codex</a>
+          <a href="/map/" class="border-4 border-secondary bg-primary hover:bg-lighter_button px-3 py-3 transition-colors">Open the map</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</Layout>

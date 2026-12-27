@@ -37,6 +37,7 @@ src/
   pages/[...path].astro      The whole page: header, bio, stats, artifacts,
                          panel declarations, and the single <script> that
                          wires up all behavior modules.
+  pages/404.astro        "Here be dragons", for addresses that don't exist.
   layouts/Layout.astro   <head>: fonts preload, favicon, inline pre-paint
                          script (theme restore + loading-screen skip).
   components/
@@ -90,6 +91,7 @@ scripts/make-paladin.py  Draws the armoured portrait and the helmet.
 scripts/make-map.py      Draws the quest map and its pins.
 scripts/make-sounds.py   Synthesises the helmet, dice and beak sounds.
 scripts/make-icons.py    Draws the button and tab icons.
+scripts/make-app-icon.py  Draws the home-screen icon and the browser tab icon.
 scripts/make-social.py   Draws the LinkedIn and GitHub icons.
 scripts/level-sounds.py  Sets the loudness of every sound file. Run it after
                          make-sounds.py or after adding a sound.

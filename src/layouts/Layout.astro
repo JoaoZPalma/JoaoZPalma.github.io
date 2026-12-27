@@ -5,7 +5,7 @@ import { person, title as siteTitle, description as about } from '../data/person
 import type { Page } from '../data/pages';
 
 const { page } = Astro.props as { page: Page };
-const { title, description, note } = page;
+const { title, description, note, missing } = page;
 const url = new URL(page.path, Astro.site).href;
 
 // Tells Google and AI tools who the page is about.
@@ -51,7 +51,7 @@ const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={url} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text summary" />
     <meta property="og:type" content={note ? 'article' : 'website'} />
     <meta property="og:site_name" content="Palma's Illuminated Codex" />
@@ -64,12 +64,15 @@ const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Palma's Illuminated Codex: a pixel-art character sheet with a portrait of João in a paladin's armour" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.ico" />
+    {/* ?2: browsers hold on to the old tab icon otherwise */}
+    <link rel="icon" href="/favicon.ico?2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Palma's Codex" />
     <link rel="preload" href="/fonts/AtlantisText-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/AtlantisText-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/AtlantisHeadline-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Atlantis-RegularSmallCaps.woff2" as="font" type="font/woff2" crossorigin />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+    {!missing && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
     <script is:inline>
       // Runs before paint: restore saved theme (no flash of wrong colors).
       if (localStorage.getItem('theme') === 'dark') {

@@ -680,6 +680,30 @@ html.alternate-colors .frame-dark {
   to { background-position: 200% 0; }
 }
 
+/* 404 page: the map's unexplored corner at 6x, and its dragon. */
+.lost-map {
+  position: relative;
+  height: 246px;
+  overflow: hidden;
+  background: #c9ad7a url('/quest-map.webp') 100% 88% / 672px 900px no-repeat;
+  image-rendering: pixelated;
+}
+
+.lost-dragon {
+  position: absolute;
+  right: 24px;
+  top: 64px;
+  width: 144px;
+  height: 84px;
+  background: url('/secret-dragon.webp') 0 0 / 200% 100%;
+  image-rendering: pixelated;
+  animation: dragon-flap 0.6s steps(2) infinite, dragon-hover 2.4s steps(4) infinite alternate;
+}
+
+@keyframes dragon-hover {
+  to { transform: translateY(-24px); }
+}
+
 /* Portrait helmet (scripts/helmet.ts). The button covers just the steel shell
    (28x36 of the portrait's 48px grid); the art has 14 more rows on top, for designs with a crest. */
 .helmet {

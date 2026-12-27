@@ -12,6 +12,8 @@ export interface Page {
   /** data-panel of the window it opens; none on the front page */
   panel?: string;
   note?: { date: Date; book?: string };
+  /** the 404 page: kept out of search engines */
+  missing?: boolean;
 }
 
 const CODEX = "João Palma, Palma's Illuminated Codex";
