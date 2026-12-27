@@ -128,20 +128,17 @@ const tabs = [
       return (
         <div data-note-detail={entry.id} class="hidden h-full">
           <section class="h-full overflow-y-auto pb-32 flex flex-col">
-            <div class="flex items-center justify-between mb-6 mt-4">
-              <button
-                data-note-back
-                class="text-darker_secondary text-4xl hover:opacity-70 transition-opacity hover:cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
-                style="font-family: AtlantisText; font-weight: 900;"
-                aria-label="Go back to notes list"
-              >
-                &lt;
-              </button>
-              <h1 class="text-darker_secondary text-4xl text-center flex-1" style="font-family: AtlantisText; font-weight: 700;">
-                {entry.data.title}
-              </h1>
-              <div class="w-8"></div>
-            </div>
+            <button
+              data-note-back
+              class="self-start mt-2 ml-2 text-darker_secondary text-2xl px-3 py-1 border-4 border-secondary bg-darker_primary hover:bg-lighter_button transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
+              style="font-family: AtlantisText; font-weight: 700;"
+              aria-label="Back to notes list"
+            >
+              &lt; Back
+            </button>
+            <h1 class="text-darker_secondary text-4xl text-center mt-4 mb-6 px-2" style="font-family: AtlantisText; font-weight: 700;">
+              {entry.data.title}
+            </h1>
 
             {tab.key === 'tomes' && (
               <div class="flex flex-col items-center mb-6 gap-2">
@@ -199,7 +196,7 @@ const tabs = [
               <button
                 data-note-prev={index > 0 ? tab.items[index - 1].id : undefined}
                 disabled={index === 0}
-                class="text-darker_secondary text-2xl px-4 py-2 border-6 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button hover:opacity-100 transition-all hover:cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
+                class="text-darker_secondary text-2xl px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button hover:opacity-100 transition-all hover:cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
                 style="font-family: AtlantisText; font-weight: 700;"
                 aria-label="Go to previous note"
               >
@@ -211,7 +208,7 @@ const tabs = [
               <button
                 data-note-next={index < tab.items.length - 1 ? tab.items[index + 1].id : undefined}
                 disabled={index === tab.items.length - 1}
-                class="text-darker_secondary text-2xl px-4 py-2 border-6 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button hover:opacity-100 transition-all hover:cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
+                class="text-darker_secondary text-2xl px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button hover:opacity-100 transition-all hover:cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
                 style="font-family: AtlantisText; font-weight: 700;"
                 aria-label="Go to next note"
               >

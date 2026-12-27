@@ -28,19 +28,19 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
       style="touch-action: none;"
       role="dialog"
       aria-modal="true"
+      tabindex="-1"
       aria-label={`${title} popup window`}
     >
       <div class="bg-darker_primary py-6 px-3 flex justify-between items-center border-b-6 border-darker_secondary border-dashed">
-        <h1 class="text-4xl text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
-        <div data-panel-close class="border-6 border-darker_secondary pr-2.25 pl-2.25 bg-darker_primary flex items-center justify-center hover:cursor-pointer hover:bg-black/15">
-          <button
-            class="text-darker_secondary text-4xl font-bold hover:cursor-pointer"
-            style="font-family: AtlantisText; font-weight: 900;"
-            aria-label={`Close ${title}`}
-          >
-            x
-          </button>
-        </div>
+        <h1 class="text-[min(2.25rem,8vw)] text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
+        <button
+          data-panel-close
+          class="shrink-0 size-16 border-6 border-darker_secondary bg-darker_primary text-darker_secondary text-4xl leading-none flex items-center justify-center cursor-pointer hover:bg-black/15"
+          style="font-family: AtlantisText; font-weight: 900;"
+          aria-label={`Close ${title}`}
+        >
+          <span class="close-glyph" aria-hidden="true">x</span>
+        </button>
       </div>
       {centered ? (
         <div class="flex-1 flex items-center justify-center overflow-y-auto">
@@ -60,7 +60,6 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
       class="fixed"
       style="z-index: 50;"
       role="dialog"
-      aria-modal="true"
       aria-label={`${title} popup window`}
       tabindex="-1"
     >
@@ -73,15 +72,14 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
       >
         <div class="bg-darker_primary p-6 flex justify-between items-center drag-handle cursor-move border-b-6 border-darker_secondary border-dashed">
           <h1 class="text-[42px] text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
-          <div data-panel-close class="border-6 border-darker_secondary pr-2.25 pl-2.25 bg-darker_primary mr-4 flex items-center justify-center hover:cursor-pointer hover:bg-black/15">
-            <button
-              class="text-darker_secondary text-[42px] font-bold hover:cursor-pointer"
-              style="font-family: AtlantisText; font-weight: 900;"
-              aria-label={`Close ${title}`}
-            >
-              x
-            </button>
-          </div>
+          <button
+            data-panel-close
+            class="shrink-0 size-[74px] mr-4 border-6 border-darker_secondary bg-darker_primary text-darker_secondary text-[42px] leading-none flex items-center justify-center cursor-pointer hover:bg-black/15"
+            style="font-family: AtlantisText; font-weight: 900;"
+            aria-label={`Close ${title}`}
+          >
+            <span class="close-glyph" aria-hidden="true">x</span>
+          </button>
         </div>
         <slot />
       </div>

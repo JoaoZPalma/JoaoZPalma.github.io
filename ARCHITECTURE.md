@@ -67,8 +67,11 @@ src/
     panels.ts            Open/close/toggle panels, z-order (global counter),
                          drag (pointer events, handle = .drag-handle,
                          clamped to top >= 0), Escape closes topmost,
-                         body scroll lock while a mobile modal is open.
-    inventory.ts         Desktop: click cell -> open link. Mobile: tap ->
+                         spawn position kept on screen, focus moves in on open
+                         and back on close, aria-expanded sync. Mobile modal:
+                         body scroll lock + <main> inert.
+    inventory.ts         Cells hold real links (keyboard works natively).
+                         Desktop: click -> open link. Mobile: tap ->
                          tooltip (clamped to screen), double-tap -> link.
     faq.ts               Accordion, one open at a time.
     notes.ts             List <-> detail visibility swaps (views are all
@@ -80,6 +83,8 @@ src/
                          4 weights), color tokens (@theme), dark palette
                          (.alternate-colors), sprite animations (crow, chest,
                          eye), popUp/popDown keyframes, custom scrollbars.
+scripts/make-sprites.py  Draws the hover sprite sheets (grimoire, lantern,
+                         speaker) into public/. Rerun after editing it.
 public/                  Static assets served at / (images, sounds/, fonts/)
 .github/workflows/deploy.yml  Push to main -> build -> GitHub Pages
 ```
@@ -103,12 +108,13 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   every page load: bar fills over 4 s (fact-reading time), then the punchline
   caption ("actually loaded in 0.1s") reveals with the real load time, holds
   2 s, fades. Click anywhere skips. Knobs: `DURATION`/`HOLD`/`FADE` in
-  `initLoadingScreen` (`src/scripts/widgets.ts`).
+  `initLoadingScreen` (`src/scripts/widgets.ts`). Skipped entirely under
+  `prefers-reduced-motion`, which also stills animations (`global.css`).
 - **Mobile vs desktop are separate markup trees** (Tailwind `md:` show/hide),
   same as the original React version. When changing main-page content,
   remember to update both the mobile and the desktop block in `index.astro`.
 - **Tooltips** (stats, inventory desktop) are pure CSS `group-hover` /
-  `group-focus` — no JS.
+  `group-focus` / `group-has-[:focus-visible]` — no JS.
 - **Border scale is 3 tiers**: `border-16` outer frames (main card, desktop
   popups), `border-6` interactive chunks (buttons, list items, inventory
   grid, header dividers), `border-4` details (tooltips, thumbnails, small

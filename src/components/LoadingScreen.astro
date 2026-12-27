@@ -21,7 +21,13 @@
     <div class="w-full md:w-[500px] h-8 md:h-10 bg-darker_secondary border-4 md:border-6 border-darker_secondary pixelated relative overflow-hidden">
       <div data-loader-bar class="h-full bg-darker_primary pixelated" style="width: 0%; image-rendering: pixelated;"></div>
       <div class="absolute inset-0 flex items-center justify-center">
-        <span data-loader-pct class="text-secondary text-lg md:text-xl font-bold z-10" style="font-family: AtlantisText; font-weight: 700;">
+        <span data-loader-pct class="text-darker_primary text-lg md:text-xl leading-none font-bold" style="font-family: AtlantisText; font-weight: 700;">
+          0%
+        </span>
+      </div>
+      <!-- Same number in the dark color, revealed only where the bar has filled -->
+      <div data-loader-fill-text class="absolute inset-0 flex items-center justify-center" style="clip-path: inset(0 100% 0 0);">
+        <span data-loader-pct class="text-darker_secondary text-lg md:text-xl leading-none font-bold" style="font-family: AtlantisText; font-weight: 700;">
           0%
         </span>
       </div>

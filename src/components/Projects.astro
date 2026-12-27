@@ -4,8 +4,9 @@
 //   education  — degree            (src/data/education.json)
 //   scrolls    — highlighted certs (src/data/certs.json)
 //   projects   — project cards     (src/data/projects.json)
-// Tab switching lives in scripts/questlog.ts. Experience/education/certs are
-// text-only; project descriptions are HTML strings rendered with set:html.
+// Tab switching lives in scripts/questlog.ts. Experience/education/certs
+// show images from public/ (experience takes 1 or a 2x2 of 4); descriptions
+// are HTML strings rendered with set:html.
 import projects from '../data/projects.json';
 import experience from '../data/experience.json';
 import education from '../data/education.json';
@@ -45,25 +46,34 @@ const otherCerts = sortedCerts.filter((c) => !c.featured);
 
   <section data-tab-scroll class="flex-1 overflow-y-auto pb-32 px-2 flex flex-col items-center">
     <!-- EXPERIENCE -->
-    <div data-tab-panel="experience" class="w-full max-w-2xl text-center">
-      <ul>
-        {experience.map((exp, index) => (
-          <>
-            <li class="mb-4">
-              <h3 class="text-darker_secondary text-3xl" style="font-family: AtlantisText; font-weight: 700;">
+    <div data-tab-panel="experience" class="w-full max-w-2xl">
+      <ul class="flex flex-col gap-6 mt-4">
+        {experience.map((exp) => (
+          <li class="flex items-start gap-4 md:gap-6">
+            <!-- one image fills the frame; several become a 2x2 grid -->
+            <div class:list={[
+              'grid place-items-center gap-1 shrink-0 size-24 md:size-40 border-4 border-secondary bg-darker_primary p-1.5 md:p-3',
+              exp.images.length > 1 && 'grid-cols-2',
+            ]}>
+              {exp.images.map((src) => (
+                <img src={src} alt="" class="w-full aspect-square object-contain" loading="lazy" />
+              ))}
+            </div>
+            <div class="flex-1 min-w-0 text-darker_secondary">
+              <h3 class="text-2xl md:text-3xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
                 {exp.role}
               </h3>
-              <p class="text-darker_secondary text-2xl" style="font-family: AtlantisText; font-weight: 500;">
+              <p class="text-2xl" style="font-family: AtlantisText; font-weight: 500;">
                 {exp.org}
               </p>
-              <p class="text-darker_secondary text-xl italic -mt-1" style="font-family: AtlantisText; font-weight: 400;">
+              <p class="text-xl italic -mt-1" style="font-family: AtlantisText; font-weight: 400;">
                 {exp.meta}
               </p>
-              <p class="text-darker_secondary text-2xl mt-1" style="font-family: AtlantisText; font-weight: 400;" set:html={exp.description} />
+              <p class="text-xl md:text-2xl leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;" set:html={exp.description} />
               {exp.available && exp.link && (
                 <a
                   href={exp.link}
-                  class="text-darker_secondary text-2xl underline decoration-2 hover:decoration-wavy hover:decoration-1"
+                  class="text-2xl underline decoration-2 hover:decoration-wavy hover:decoration-1"
                   style="font-family: AtlantisText; font-weight: 400;"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -71,57 +81,57 @@ const otherCerts = sortedCerts.filter((c) => !c.featured);
                   Check it out here!
                 </a>
               )}
-            </li>
-            {index < experience.length - 1 && (
-              <li class="flex justify-center mb-4 text-darker_secondary text-2xl leading-none" style="font-family: AtlantisText; font-weight: 400;">
-                -----------
-              </li>
-            )}
-          </>
+            </div>
+          </li>
         ))}
       </ul>
     </div>
 
     <!-- SCROLLS (schooling + certs) -->
-    <div data-tab-panel="scrolls" class="hidden w-full max-w-2xl text-center">
-      <ul>
+    <div data-tab-panel="scrolls" class="hidden w-full max-w-2xl text-darker_secondary">
+      <ul class="mt-4">
         {education.map((edu) => (
-          <li class="mb-2">
-            <h3 class="text-darker_secondary text-3xl" style="font-family: AtlantisText; font-weight: 700;">
-              {edu.degree}
-            </h3>
-            <p class="text-darker_secondary text-2xl" style="font-family: AtlantisText; font-weight: 500;">
-              {edu.school}
-            </p>
-            <p class="text-darker_secondary text-xl italic -mt-1" style="font-family: AtlantisText; font-weight: 400;">
-              {edu.period}
-            </p>
+          <li class="flex items-center gap-4 md:gap-6">
+            <img src={edu.image} alt="" class="shrink-0 size-24 md:size-28 border-4 border-secondary bg-darker_primary p-1 object-contain pixelated" loading="lazy" />
+            <div class="flex-1 min-w-0">
+              <h3 class="text-2xl md:text-3xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
+                {edu.degree}
+              </h3>
+              <p class="text-2xl" style="font-family: AtlantisText; font-weight: 500;">
+                {edu.school}
+              </p>
+              <p class="text-xl italic -mt-1" style="font-family: AtlantisText; font-weight: 400;">
+                {edu.period}
+              </p>
+            </div>
           </li>
         ))}
       </ul>
-      <div class="flex justify-center my-4 text-darker_secondary text-2xl leading-none" style="font-family: AtlantisText; font-weight: 400;">
-        -----------
-      </div>
 
-      <!-- Featured certs — bigger -->
-      <ul class="mb-4">
+      <!-- Featured certs — big tiles -->
+      <ul class="grid grid-cols-3 gap-2 md:gap-4 my-6">
         {featuredCerts.map((cert) => (
-          <li class="mb-3">
-            <p class="text-darker_secondary text-3xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
+          <li class="flex flex-col items-center text-center border-4 border-secondary bg-darker_primary px-1 py-2 md:p-3">
+            <img src={cert.image} alt="" class="size-14 md:size-20 object-contain mb-2" loading="lazy" />
+            <p class="text-[13px] md:text-xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
               {cert.title}
             </p>
-            <p class="text-darker_secondary text-xl italic -mt-1" style="font-family: AtlantisText; font-weight: 400;">
+            <p class="text-[13px] md:text-lg leading-tight italic mt-auto pt-1" style="font-family: AtlantisText; font-weight: 400;">
               {cert.issuer} · {cert.year}
             </p>
           </li>
         ))}
       </ul>
 
-      <!-- The rest — compact list -->
-      <ul>
+      <!-- The rest — small icon + title -->
+      <ul class="grid md:grid-cols-2 gap-x-6 gap-y-3">
         {otherCerts.map((cert) => (
-          <li class="text-darker_secondary text-xl mb-1" style="font-family: AtlantisText; font-weight: 400;">
-            <span style="font-weight: 500;">{cert.title}</span> · {cert.issuer} · {cert.year}
+          <li class="flex items-center gap-3">
+            <img src={cert.image} alt="" class="shrink-0 size-10 object-contain" loading="lazy" />
+            <div class="min-w-0 leading-tight">
+              <p class="text-lg" style="font-family: AtlantisText; font-weight: 700;">{cert.title}</p>
+              <p class="text-base italic" style="font-family: AtlantisText; font-weight: 400;">{cert.issuer} · {cert.year}</p>
+            </div>
           </li>
         ))}
       </ul>

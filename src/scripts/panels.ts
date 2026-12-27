@@ -15,6 +15,10 @@ const SPAWN: Record<string, { x: number; y: number }> = {
   right: { x: 0.5, y: 0.1 },
 };
 
+const EDGE_GAP = 8; // min px between a freshly opened window and the viewport edge
+
+const openers = new WeakMap<HTMLElement, HTMLElement>();
+
 const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
 
 function lockBodyScroll(lock: boolean) {
@@ -22,8 +26,25 @@ function lockBodyScroll(lock: boolean) {
   document.body.style.touchAction = lock ? 'none' : '';
 }
 
-function syncBodyLock() {
-  lockBodyScroll(isMobile() && openStack.length > 0);
+// On mobile a panel is a true modal: lock scrolling and make the page behind
+// it unreachable by keyboard / screen reader. Desktop windows are non-modal.
+function syncModalState() {
+  const modal = isMobile() && openStack.length > 0;
+  lockBodyScroll(modal);
+  const main = document.querySelector<HTMLElement>('main');
+  if (main) main.inert = modal;
+}
+
+function syncToggles(panel: HTMLElement) {
+  document
+    .querySelectorAll<HTMLElement>(`[data-panel-toggle="${panel.dataset.panel}"]`)
+    .forEach((btn) => btn.setAttribute('aria-expanded', String(isOpen(panel))));
+}
+
+// Each panel holds a mobile and a desktop dialog; only one is rendered.
+function visibleDialog(panel: HTMLElement) {
+  return Array.from(panel.querySelectorAll<HTMLElement>('[role="dialog"]'))
+    .find((el) => el.getClientRects().length > 0);
 }
 
 function bringToFront(popup: HTMLElement) {
@@ -32,10 +53,13 @@ function bringToFront(popup: HTMLElement) {
 
 function placePopup(panel: HTMLElement) {
   const popup = panel.querySelector<HTMLElement>('[data-popup]');
-  if (!popup || popup.dataset.placed) return;
+  if (!popup || popup.dataset.placed || popup.offsetWidth === 0) return;
   const pos = SPAWN[panel.dataset.pos ?? 'default'] ?? SPAWN.default;
-  popup.style.left = `${window.innerWidth * pos.x}px`;
-  popup.style.top = `${window.innerHeight * pos.y}px`;
+  // Keep the whole window on screen (the panel must be visible to measure it).
+  const clamp = (start: number, size: number, viewport: number) =>
+    Math.max(0, Math.min(start, viewport - size - EDGE_GAP));
+  popup.style.left = `${clamp(window.innerWidth * pos.x, popup.offsetWidth, window.innerWidth)}px`;
+  popup.style.top = `${clamp(window.innerHeight * pos.y, popup.offsetHeight, window.innerHeight)}px`;
   popup.dataset.placed = 'true';
 }
 
@@ -48,26 +72,35 @@ function setAnim(panel: HTMLElement, cls: 'popUp' | 'popDown') {
 }
 
 export function isOpen(panel: HTMLElement): boolean {
-  return !panel.classList.contains('hidden');
+  return openStack.includes(panel);
 }
 
 export function openPanel(panel: HTMLElement) {
-  placePopup(panel);
+  if (isOpen(panel)) return;
+  if (document.activeElement instanceof HTMLElement) openers.set(panel, document.activeElement);
   panel.classList.remove('hidden');
+  placePopup(panel);
   setAnim(panel, 'popUp');
   const popup = panel.querySelector<HTMLElement>('[data-popup]');
   if (popup) bringToFront(popup);
   openStack.push(panel);
-  syncBodyLock();
+  syncModalState();
+  syncToggles(panel);
+  visibleDialog(panel)?.focus({ preventScroll: true });
 }
 
 export function closePanel(panel: HTMLElement) {
+  const i = openStack.indexOf(panel);
+  if (i === -1) return;
+  const hadFocus = panel.contains(document.activeElement);
+  openStack.splice(i, 1);
+  syncModalState();
+  syncToggles(panel);
+  // Hand focus back to whatever opened the panel, unless the user moved on.
+  if (hadFocus) openers.get(panel)?.focus({ preventScroll: true });
   setAnim(panel, 'popDown');
   setTimeout(() => {
-    panel.classList.add('hidden');
-    const i = openStack.indexOf(panel);
-    if (i !== -1) openStack.splice(i, 1);
-    syncBodyLock();
+    if (!isOpen(panel)) panel.classList.add('hidden'); // may have been reopened
   }, 150);
 }
 
@@ -82,7 +115,6 @@ export function initPanels() {
       if (sound) playSound(sound);
       if (isOpen(panel)) closePanel(panel);
       else openPanel(panel);
-      btn.setAttribute('aria-expanded', String(isOpen(panel)));
     });
   });
 
@@ -101,6 +133,12 @@ export function initPanels() {
     if (e.key === 'Escape' && openStack.length > 0) {
       closePanel(openStack[openStack.length - 1]);
     }
+  });
+
+  // Crossing the mobile breakpoint swaps modal <-> windowed behavior.
+  window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
+    openStack.forEach(placePopup);
+    syncModalState();
   });
 
   // Desktop popups: drag by handle, raise on click.

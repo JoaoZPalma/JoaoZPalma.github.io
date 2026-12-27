@@ -3,6 +3,7 @@
 import { playSound, toggleSound, isSoundEnabled } from './sound';
 
 const THEME_KEY = 'theme';
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initThemeToggles() {
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
@@ -136,7 +137,7 @@ export function initChests() {
 
 export function initEyes() {
   const eyes = Array.from(document.querySelectorAll<HTMLElement>('.eye-icon'));
-  if (eyes.length === 0) return;
+  if (eyes.length === 0 || prefersReducedMotion()) return;
   const angles = new WeakMap<HTMLElement, number>();
 
   window.addEventListener('mousemove', (e) => {
@@ -185,6 +186,11 @@ const LOADING_FACTS = [
 export function initLoadingScreen() {
   const screen = document.getElementById('loading-screen');
   if (!screen) return;
+  // Purely decorative, so skip it entirely (global.css also hides it pre-JS).
+  if (prefersReducedMotion()) {
+    screen.remove();
+    return;
+  }
   // Debug: open the site with ?loader to keep the bar looping forever
   // while fine-tuning its look.
   const debugLoop = new URLSearchParams(location.search).has('loader');
@@ -201,7 +207,8 @@ export function initLoadingScreen() {
   }
 
   const bar = screen.querySelector<HTMLElement>('[data-loader-bar]')!;
-  const pct = screen.querySelector<HTMLElement>('[data-loader-pct]')!;
+  const pcts = screen.querySelectorAll<HTMLElement>('[data-loader-pct]');
+  const fillText = screen.querySelector<HTMLElement>('[data-loader-fill-text]')!;
   const caption = screen.querySelector<HTMLElement>('[data-loader-caption]');
 
   // Experience timing: bar fills while the visitor reads the fact (~4 words/s
@@ -236,7 +243,8 @@ export function initLoadingScreen() {
     const elapsed = ((now - start) / DURATION) * 100;
     const progress = debugLoop ? elapsed % 100 : Math.min(100, elapsed);
     bar.style.width = `${progress}%`;
-    pct.textContent = `${Math.round(progress)}%`;
+    fillText.style.clipPath = `inset(0 ${100 - progress}% 0 0)`;
+    pcts.forEach((el) => { el.textContent = `${Math.round(progress)}%`; });
     if (!debugLoop && progress >= PUNCHLINE_AT) {
       caption?.classList.remove('opacity-0');
     }

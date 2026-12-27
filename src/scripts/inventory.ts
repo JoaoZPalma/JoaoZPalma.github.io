@@ -1,23 +1,22 @@
 // Inventory grid behavior.
-// Desktop cells: click -> sound + open link (tooltip is pure CSS hover).
+// Cells contain real links, so keyboard and desktop clicks work natively.
+// Desktop cells: click adds a sound (tooltip is pure CSS hover/focus).
 // Mobile cells: tap toggles tooltip (clamped to screen), double-tap opens link.
 import { playSound } from './sound';
 
 export function initInventory() {
   document.querySelectorAll<HTMLElement>('.inventory-root').forEach((root) => {
     root.querySelectorAll<HTMLElement>('[data-cell="desktop"]').forEach((cell) => {
-      cell.addEventListener('click', () => {
-        const link = cell.dataset.link;
-        if (!link) return;
-        playSound('click1_low');
-        window.open(link, '_blank', 'noopener,noreferrer');
-      });
+      cell.querySelector('a')?.addEventListener('click', () => playSound('click1_low'));
     });
 
     root.querySelectorAll<HTMLElement>('[data-cell="mobile"]').forEach((cell) => {
       const tooltip = cell.querySelector<HTMLElement>('[data-tooltip]');
 
-      cell.addEventListener('click', () => {
+      cell.addEventListener('click', (e) => {
+        // Keyboard activation (detail 0) follows the link; a tap only shows info.
+        if (e.detail === 0) return;
+        e.preventDefault();
         if (!tooltip) return;
         const wasOpen = tooltip.style.opacity === '1';
         // only one tooltip open at a time
@@ -45,7 +44,7 @@ export function initInventory() {
       });
 
       cell.addEventListener('dblclick', () => {
-        const link = cell.dataset.link;
+        const link = cell.querySelector('a')?.href;
         if (!link) return;
         playSound('click1_low');
         window.open(link, '_blank', 'noopener,noreferrer');

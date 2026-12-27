@@ -2,22 +2,25 @@
   {
     "role": "Software Developer",
     "org": "Setwin",
-    "meta": "Full-time, Sep 2025 — Present, Marinha Grande, PT",
-    "description": "Crafting and shipping web apps with <strong>Laravel</strong>, <strong>Vue</strong> and <strong>PHP</strong>, and currently knee-deep in <strong>Kubernetes</strong>. Wrangling systems that make sense.",
+    "images": ["/laravel.webp", "/vue.webp", "/php.webp", "/kubernetes.webp"],
+    "meta": "Full-time, Sep 2025 — Present",
+    "description": "Web apps with <strong>Laravel</strong> and <strong>Vue</strong>, now knee-deep in <strong>Kubernetes</strong>.",
     "available": false
   },
   {
-    "role": "Web Design, Development & Deployment",
+    "role": "Web Designer & Developer",
     "org": "Praça dos Livros Livres",
-    "meta": "Freelance, Feb — Apr 2025, Remote",
-    "description": "<strong>Designed, developed, and deployed</strong> a user-friendly, accessible site with a working API for a non-profit — on budget, on mission.",
+    "images": ["/livroslivres.webp"],
+    "meta": "Freelance, Feb — Apr 2025",
+    "description": "An accessible site for a <strong>non-profit</strong>, from design to deployment.",
     "available": false
   },
   {
     "role": "Co-Author & Graphic Designer",
     "org": "\"Um Desastre de Natal\"",
-    "meta": "Contract, Nov 2024, ISBN 978-989-33-6836-4",
-    "description": "Co-authored and illustrated a published children's book, conjuring artwork in <strong>Photoshop</strong>.",
+    "images": ["/photoshop.webp"],
+    "meta": "Contract, Nov 2024",
+    "description": "A published <strong>children's book</strong>, illustrated in Photoshop.",
     "available": false
   }
 ]
