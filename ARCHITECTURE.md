@@ -119,8 +119,10 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   light opens from it onto the page, in pixels (`reveal.ts`; keep it a ring, a
   full bright screen is a flashbang). Any click or key
   skips it. Knobs: `DURATION`/`REVEAL` in `initLoadingScreen`
-  (`src/scripts/widgets.ts`). Skipped entirely under
-  `prefers-reduced-motion`, which also stills animations (`global.css`).
+  (`src/scripts/widgets.ts`). Under
+  `prefers-reduced-motion` (many iPhones) it stays, but calm: no dust, no
+  bobbing codex, and a short fade instead of the ring. That setting also stills
+  the other animations (`global.css`).
   Browsers mute a page until its first click, so a first visit starts with an
   invitation to turn sound on (`welcomed` in localStorage; `?welcome` shows it
   again). Its click unlocks `loading` and `hallelujah`. On later visits with

@@ -963,7 +963,8 @@ html.is-dragging * {
   }
 }
 
-/* Respect the OS "reduce motion" setting: no loops, slides or fake loader. */
+/* Respect the OS "reduce motion" setting: no loops or slides. The
+   loading screen has its own calm version (scripts/widgets.ts). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -971,9 +972,5 @@ html.is-dragging * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  #loading-screen {
-    display: none;
   }
 }

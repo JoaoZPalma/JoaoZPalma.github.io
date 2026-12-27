@@ -279,11 +279,9 @@ export function initPreload() {
 export function initLoadingScreen() {
   const screen = document.getElementById('loading-screen');
   if (!screen) return;
-  // Purely decorative, so skip it entirely (global.css also hides it pre-JS).
-  if (prefersReducedMotion()) {
-    screen.remove();
-    return;
-  }
+  // Reduce motion: the glass still lights up in place, but nothing drifts, bobs
+  // or bursts open. Many iPhones have this on, so don't skip the screen.
+  const calm = prefersReducedMotion();
   // Debug: open the site with ?loader to keep the bar looping forever
   // while fine-tuning its look.
   const debugLoop = new URLSearchParams(location.search).has('loader');
@@ -322,7 +320,8 @@ export function initLoadingScreen() {
     if (choir) void choir.play().catch(() => { /* not allowed: stay quiet */ });
     else playSound('hallelujah');
     screen.style.pointerEvents = 'none';
-    burstOpen(canvas, screen, REVEAL, () => screen.remove());
+    if (calm) screen.animate({ opacity: [1, 0] }, { duration: 300, fill: 'forwards' }).onfinish = () => screen.remove();
+    else burstOpen(canvas, screen, REVEAL, () => screen.remove());
   };
 
   const tick = (now: number) => {
@@ -333,7 +332,7 @@ export function initLoadingScreen() {
     bar.style.width = `${progress}%`;
     fillText.style.clipPath = `inset(0 ${100 - progress}% 0 0)`;
     pcts.forEach((el) => { el.textContent = `${progress}%`; });
-    draw(t, now - start);
+    draw(t, calm ? 0 : now - start);
     // Stay on 100% until the fonts are in (4s at most), so nobody sees them swap.
     if (t === 1 && !waiting && (document.fonts.status === 'loaded' || elapsed > 4000 / DURATION)) {
       // Never started: the browser wants a click before any sound, so ask for one.
