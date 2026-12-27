@@ -1,0 +1,13 @@
+---
+// A 16x16 pixel icon for buttons and tabs, twice as big from md up unless
+// `big`. Drawn by scripts/make-icons.py: keep this list in the same order.
+const NAMES = ['envelope', 'again', 'left', 'right', 'sword', 'scroll', 'hammer', 'map', 'quill', 'tome', 'note'] as const;
+interface Props {
+  name: (typeof NAMES)[number];
+  /** 32px on phones too */
+  big?: boolean;
+}
+const { name, big = false } = Astro.props;
+---
+
+<span class:list={['pixel-icon', big && 'big']} style={`--i: ${NAMES.indexOf(name)}; --n: ${NAMES.length};`} aria-hidden="true"></span>

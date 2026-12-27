@@ -7,6 +7,7 @@
 // src/notes/scribbles/*.md vs src/notes/tomes/*.md (schema in
 // content.config.ts). Prev/Next navigates within the same tab.
 import { getCollection, render } from 'astro:content';
+import Icon from './Icon.astro';
 
 const entries = await getCollection('notes');
 const byDateDesc = (a: (typeof entries)[number], b: (typeof entries)[number]) =>
@@ -32,9 +33,9 @@ const potions = (rating: number) => ({
 });
 
 const tabs = [
-  { key: 'scribbles', label: 'SCRIBBLES', items: scribbles },
-  { key: 'tomes', label: 'TOME REVIEWS', items: tomes },
-];
+  { key: 'scribbles', label: 'SCRIBBLES', icon: 'quill', items: scribbles },
+  { key: 'tomes', label: 'TOME REVIEWS', icon: 'tome', items: tomes },
+] as const;
 ---
 
 <div class="notes-root p-2 h-full">
@@ -50,6 +51,7 @@ const tabs = [
             aria-selected={i === 0 ? 'true' : 'false'}
             class="tab"
           >
+            <Icon name={tab.icon} />
             {tab.label}
           </button>
         ))}
@@ -124,17 +126,17 @@ const tabs = [
       return (
         <div data-note-detail={entry.id} class="hidden h-full">
           <section class="h-full overflow-y-auto pb-3 flex flex-col">
-            <button
-              data-note-back
-              class="self-start mt-2 ml-2 text-darker_secondary text-2xl px-3 py-1 border-4 border-secondary bg-darker_primary hover:bg-lighter_button transition-colors cursor-pointer"
-              style="font-family: AtlantisText; font-weight: 700;"
-              aria-label="Back to notes list"
-            >
-              &lt; Back
-            </button>
-            <h1 class="text-darker_secondary text-4xl text-center mt-4 mb-6 px-2" style="font-family: AtlantisText; font-weight: 700;">
-              {entry.data.title}
-            </h1>
+            <!-- equal sides keep the title centred in the window; phones show just the arrow, to leave it room -->
+            <div class="grid grid-cols-[3rem_1fr_3rem] md:grid-cols-[8rem_1fr_8rem] items-center gap-3 mt-2 mb-6 px-2 text-darker_secondary" style="font-family: AtlantisText; font-weight: 700;">
+              <button
+                data-note-back
+                class="justify-self-start flex items-center gap-2 text-2xl p-2 md:px-3 md:py-1 border-4 border-secondary bg-darker_primary hover:bg-lighter_button transition-colors cursor-pointer"
+                aria-label="Back to notes list"
+              >
+                <Icon name="left" /><span class="max-md:hidden">Back</span>
+              </button>
+              <h1 class="text-3xl md:text-4xl leading-tight text-center text-balance">{entry.data.title}</h1>
+            </div>
 
             {tab.key === 'tomes' && (
               <div class="flex flex-col items-center mb-6 gap-2">
@@ -188,15 +190,15 @@ const tabs = [
               </div>
             </div>
 
-            <div class="flex justify-center items-center mt-4 gap-8">
+            <div class="flex justify-center items-center mt-4 gap-3 md:gap-8">
               <button
                 data-note-prev={index > 0 ? tab.items[index - 1].id : undefined}
                 disabled={index === 0}
-                class="text-darker_secondary text-2xl px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button transition-colors hover:cursor-pointer"
+                class="flex items-center gap-2 text-darker_secondary text-xl md:text-2xl px-2 md:px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button transition-colors hover:cursor-pointer"
                 style="font-family: AtlantisText; font-weight: 700;"
                 aria-label="Go to previous note"
               >
-                Previous
+                <Icon name="left" />Previous
               </button>
               <span class="text-darker_secondary text-xl" style="font-family: AtlantisText; font-weight: 400;" aria-live="polite">
                 {index + 1} of {tab.items.length}
@@ -204,11 +206,11 @@ const tabs = [
               <button
                 data-note-next={index < tab.items.length - 1 ? tab.items[index + 1].id : undefined}
                 disabled={index === tab.items.length - 1}
-                class="text-darker_secondary text-2xl px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button transition-colors hover:cursor-pointer"
+                class="flex items-center gap-2 text-darker_secondary text-xl md:text-2xl px-2 md:px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button transition-colors hover:cursor-pointer"
                 style="font-family: AtlantisText; font-weight: 700;"
                 aria-label="Go to next note"
               >
-                Next
+                Next<Icon name="right" />
               </button>
             </div>
           </section>

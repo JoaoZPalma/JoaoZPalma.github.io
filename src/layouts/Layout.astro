@@ -32,6 +32,11 @@ const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
       if (localStorage.getItem('theme') === 'dark') {
         document.documentElement.classList.add('alternate-colors');
       }
+      // First visit: the loading screen asks about sound (LoadingScreen.astro).
+      // Someone who already used the sound button has answered.
+      if ((!localStorage.getItem('welcomed') && !localStorage.getItem('sound-enabled')) || new URLSearchParams(location.search).has('welcome')) {
+        document.documentElement.classList.add('first-visit');
+      }
     </script>
   </head>
   <body>

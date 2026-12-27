@@ -3,16 +3,17 @@
 // (.frame-dark / .frame-light rules in global.css). The helmet can be dragged
 // or clicked off (scripts/helmet.ts); art comes from scripts/make-paladin.py.
 ---
-<div class="relative w-[300px] aspect-square">
-  <img src="/frame250.webp" alt="" class="frame-dark absolute inset-0 w-full h-full object-cover z-10" />
-  <img src="/frame250_light.webp" alt="" class="frame-light absolute inset-0 w-full h-full object-cover z-10" />
+<div class="relative w-[300px] aspect-square select-none">
+  <img src="/frame250.webp" alt="" draggable="false" class="frame-dark pointer-events-none absolute inset-0 w-full h-full object-cover z-10" />
+  <img src="/frame250_light.webp" alt="" draggable="false" class="frame-light pointer-events-none absolute inset-0 w-full h-full object-cover z-10" />
 
   <div class="absolute inset-0 flex items-center justify-center p-3.5">
     <div data-portrait class="relative aspect-square w-full">
       <img
         src="/paladin.webp"
         alt="Pixel art portrait of João in a paladin's armour"
-        class="absolute inset-0 w-full h-full object-contain z-5"
+        draggable="false"
+        class="pointer-events-none absolute inset-0 w-full h-full object-contain z-5"
       />
       <button type="button" data-helmet class="helmet" aria-label="Take off the helmet">
         <span class="helmet-art" aria-hidden="true"></span>

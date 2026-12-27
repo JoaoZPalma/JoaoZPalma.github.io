@@ -10,8 +10,10 @@ interface Props {
   overflow?: boolean;
   /** Mobile: vertically center the content */
   centered?: boolean;
+  /** Desktop: room for two columns on big screens (.quest-side in global.css) */
+  wide?: boolean;
 }
-const { id, title, pos = 'default', overflow = false, centered = false } = Astro.props;
+const { id, title, pos = 'default', overflow = false, centered = false, wide = false } = Astro.props;
 ---
 
 <div data-panel={id} data-pos={pos} class="hidden">
@@ -71,6 +73,7 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
         data-anim
         class:list={[
           'popUp border-16 border-darker_secondary bg-primary aspect-square max-w-[100vw] md:w-[800px] md:h-[800px]',
+          wide && 'wide-window',
           overflow ? 'overflow-visible' : 'overflow-hidden flex flex-col',
         ]}
       >

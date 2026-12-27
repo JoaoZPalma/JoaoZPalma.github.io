@@ -2,15 +2,37 @@
 // Decorative loading screen. The site is fully loaded behind it: a
 // stained-glass rose window (scripts/rosewindow.ts) lights up over DURATION,
 // the codex opens, and the page appears. Any click or key skips it. Open the site with ?loader to
-// keep it looping. Timing and jokes live in scripts/widgets.ts.
+// keep it looping, or with ?welcome to see the first-visit invitation again.
+// Browsers keep a page silent until a click, so on a first visit the raven asks
+// about sound before the loading starts (html.first-visit, set in Layout.astro).
+// Later visits end on "Press to enter" if the browser kept the sound back.
+// Timing and jokes live in scripts/widgets.ts.
+import Icon from './Icon.astro';
 ---
 
 <div
   id="loading-screen"
   class="fixed inset-0 bg-bg flex items-center justify-center z-[100] px-4 md:px-0"
-  aria-hidden="true"
 >
-  <div class="text-center flex flex-col items-center justify-center pixelated w-full md:w-auto max-w-lg md:max-w-none">
+  <!-- First visit only -->
+  <div data-loader-invite role="dialog" aria-modal="true" aria-labelledby="invite-title" aria-describedby="invite-text" class="w-full max-w-lg text-center text-darker_secondary" style="font-family: AtlantisText; font-weight: 400;">
+    <div class="invite-crow" aria-hidden="true"></div>
+    <div class="border-6 md:border-16 border-darker_secondary bg-primary p-5 md:p-6">
+      <h1 id="invite-title" class="text-3xl md:text-4xl leading-none" style="font-weight: 900;">HARK, TRAVELLER!</h1>
+      <p id="invite-text" class="mt-4 text-balance text-xl md:text-2xl leading-snug">
+        This codex sings, creaks and clangs. The quest is <strong>much better with your sound on.</strong>
+      </p>
+      <p class="mt-1 text-lg md:text-xl italic">(the orchestra has been practising all week)</p>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3 text-xl md:text-2xl leading-none" style="font-weight: 700;">
+        <button type="button" data-invite="on" class="flex items-center gap-3 border-6 border-secondary bg-darker_primary hover:bg-lighter_button px-4 py-2 transition-colors cursor-pointer">
+          <Icon name="note" big />Let it sing!
+        </button>
+        <button type="button" data-invite="off" class="border-4 border-secondary bg-primary hover:bg-lighter_button px-3 py-3 transition-colors cursor-pointer">Shh, quietly</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-loader-body aria-hidden="true" class="text-center flex flex-col items-center justify-center pixelated w-full md:w-auto max-w-lg md:max-w-none">
     <h1
       class="text-3xl md:text-5xl text-darker_primary mb-4 pixelated underline decoration-2 md:decoration-4 underline-offset-4 md:underline-offset-8"
       style="font-family: AtlantisText; font-weight: 900; text-shadow: 4px 4px 0 var(--color-darker_secondary);"
@@ -33,6 +55,10 @@
           0%
         </span>
       </div>
+      <!-- Takes the bar's place when the browser is holding the sound back -->
+      <button type="button" data-loader-enter hidden class="absolute inset-0 w-full bg-darker_primary text-darker_secondary text-lg md:text-2xl leading-none cursor-pointer" style="font-family: AtlantisText; font-weight: 700;">
+        <span class="enter-blink">Press to enter</span>
+      </button>
     </div>
 
     <div class="mt-4 md:mt-6 bg-darker_primary border-4 md:border-6 border-darker_secondary p-3 md:p-4 w-full md:max-w-lg pixelated">

@@ -1,6 +1,8 @@
 ---
 // Result card for the stat rolls. Behavior in scripts/roll.ts. The die is
 // public/d20.webp (8 frames; frame 0 is the resting face).
+
+import Icon from './Icon.astro';
 ---
 
 <div
@@ -34,8 +36,8 @@
     <button
       type="button"
       data-roll-again
-      class="border-4 border-secondary bg-primary hover:bg-lighter_button transition-colors px-3 py-1.5 text-xl leading-tight whitespace-nowrap cursor-pointer"
+      class="border-4 border-secondary bg-primary hover:bg-lighter_button transition-colors px-3 py-1.5 flex items-center gap-2 text-xl leading-tight whitespace-nowrap cursor-pointer"
       style="font-weight: 700;"
-    >Re-roll</button>
+    ><Icon name="again" />Re-roll</button>
   </div>
 </div>

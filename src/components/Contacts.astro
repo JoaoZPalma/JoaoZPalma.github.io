@@ -4,6 +4,8 @@
 // shrink means it scrolls, never clips, when the screen is too short.
 const text = 'text-darker_secondary text-2xl text-center';
 const regular = 'font-family: AtlantisText; font-weight: 400;';
+
+import Icon from './Icon.astro';
 ---
 
 <div class="grow shrink-0 w-full p-4 flex flex-col items-center justify-evenly gap-3 md:gap-0 md:h-[640px]" aria-label="Contact information">
@@ -18,9 +20,10 @@ const regular = 'font-family: AtlantisText; font-weight: 400;';
   </p>
   <a
     href="mailto:mail@joaopalma.dev"
-    class="border-6 border-secondary px-3 pt-2 pb-1 bg-darker_primary text-darker_secondary text-3xl max-[359px]:text-2xl md:text-4xl whitespace-nowrap hover:bg-lighter_button transition-colors"
-    style="font-family: AtlantisText; font-weight: 900;"
+    class="border-6 border-secondary px-4 py-2 flex items-center gap-3 bg-darker_primary text-darker_secondary text-2xl leading-none whitespace-nowrap hover:bg-lighter_button transition-colors"
+    style="font-family: AtlantisText; font-weight: 700;"
   >
+    <Icon name="envelope" big />
     CAST &nbsp;"EMAIL"
   </a>
   <div class="flex flex-col items-center">

@@ -1,7 +1,8 @@
 // Small page widgets: theme toggle, sound toggle, mobile controls drawer,
-// chest hover sounds/animation, eye-follows-cursor, loading screen.
-import { playSound, toggleSound, isSoundEnabled } from './sound';
+// icon hovers, eye-follows-cursor, loading screen.
+import { playSound, preloadSound, unlockSound, fadeOut, setSound, toggleSound, isSoundEnabled, type SoundName } from './sound';
 import { createRoseWindow } from './rosewindow';
+import { burstOpen } from './reveal';
 
 const THEME_KEY = 'theme';
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,16 +39,18 @@ export function initSoundToggles() {
   document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]').forEach((btn) => {
     const icon = btn.querySelector<HTMLImageElement>('img')!;
 
-    const render = (enabled: boolean) => {
+    const render = () => {
+      const enabled = isSoundEnabled();
       icon.src = enabled ? '/Speaker-0.svg' : '/Speaker-Crossed.svg';
       icon.alt = enabled ? 'Sound enabled' : 'Sound disabled';
       btn.setAttribute('aria-pressed', String(enabled));
       btn.setAttribute('aria-label', enabled ? 'Disable sound effects' : 'Enable sound effects');
       btn.title = enabled ? 'Disable sound' : 'Enable sound';
     };
-    render(isSoundEnabled());
+    render();
 
-    btn.addEventListener('click', () => render(toggleSound()));
+    document.addEventListener('soundchange', render);
+    btn.addEventListener('click', toggleSound);
   });
 }
 
@@ -146,37 +149,67 @@ export function initIdleIcons() {
   next();
 }
 
-// Chest artifact: open animation is pure CSS (:hover). JS adds the delayed
-// open sound and the close animation when leaving after a long hover.
-export function initChests() {
-  document.querySelectorAll<HTMLElement>('[data-chest]').forEach((btn) => {
-    const chest = btn.querySelector<HTMLElement>('.chest-icon');
-    if (!chest) return;
+// Hovering an icon with a mouse. Leaving and coming back must not restart or
+// reverse it halfway: each move plays out, then looks at where the mouse is.
+const HOVERS: { icon: string; play: number; back?: number; sound?: SoundName; at?: number; every?: number }[] = [
+  // ms to play, ms to go back; the sound, how many ms in it comes and repeats
+  { icon: '.chest-icon', play: 1000, back: 1000, sound: 'chest_open', at: 300 },
+  { icon: '.notes-icon', play: 500, back: 500, sound: 'page_turn', at: 0 },
+  { icon: '.crow-icon', play: 1800, sound: 'peck', at: 400, every: 5000 }, // strikes in @keyframes peck
+  { icon: '.lantern-fx', play: 900 },
+  { icon: '.speaker-fx', play: 1200 },
+];
+const SETTLE = 90; // ms the mouse has to stay, or stay away, before it counts
 
-    let soundTimer: number | null = null;
-    let hoverStart: number | null = null;
+export function initHoverIcons() {
+  HOVERS.forEach(({ icon: selector, play, back = 0, sound, at, every }) => {
+    document.querySelectorAll<HTMLElement>(selector).forEach((icon) => {
+      const area = icon.closest<HTMLElement>('button');
+      if (!area) return;
+      let over = false;
+      let state: 'rest' | 'moving' | 'open' = 'rest';
+      let settle = 0;
+      let cue = 0;
 
-    // mouse only: a tap plays the sound through data-sound instead
-    btn.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      hoverStart = Date.now();
-      soundTimer = window.setTimeout(() => playSound('chest_open'), 400);
-    });
+      const then = (next: typeof state, ms: number) => {
+        state = 'moving';
+        setTimeout(() => { state = next; check(); }, ms);
+      };
+      const cueSound = () => {
+        clearTimeout(cue);
+        if (!sound) return;
+        const sing = () => {
+          if (!icon.classList.contains('play')) return;
+          if (over) playSound(sound);
+          if (every) cue = window.setTimeout(sing, every);
+        };
+        cue = window.setTimeout(sing, at);
+      };
+      const check = () => {
+        if (state === 'rest' && over) {
+          icon.classList.add('play');
+          cueSound();
+          then('open', play);
+        } else if (state === 'open' && !over) {
+          icon.classList.remove('play');
+          if (icon.matches('.chest-icon')) closeChest(icon);
+          then('rest', back + SETTLE);
+        }
+      };
+      const hover = (on: boolean) => {
+        over = on;
+        clearTimeout(settle);
+        settle = window.setTimeout(check, SETTLE);
+      };
 
-    btn.addEventListener('pointerleave', () => {
-      if (soundTimer !== null) {
-        clearTimeout(soundTimer);
-        soundTimer = null;
-      }
-      const hovered = hoverStart ? Date.now() - hoverStart : 0;
-      if (hovered >= 700) {
-        closeChest(chest);
-      }
-      hoverStart = null;
-    });
-
-    btn.addEventListener('click', () => {
-      if (soundTimer !== null && btn.dataset.sound === 'chest_open') clearTimeout(soundTimer);
+      area.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (sound) preloadSound(sound);
+        hover(true);
+      });
+      area.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && hover(false));
+      // a click has its own sound: don't play this one on top
+      area.addEventListener('click', () => clearTimeout(cue));
     });
   });
 }
@@ -253,27 +286,27 @@ export function initLoadingScreen() {
   const pcts = screen.querySelectorAll<HTMLElement>('[data-loader-pct]');
   const fillText = screen.querySelector<HTMLElement>('[data-loader-fill-text]')!;
   const canvas = screen.querySelector<HTMLCanvasElement>('[data-loader-window]')!;
+  const enter = screen.querySelector<HTMLButtonElement>('[data-loader-enter]')!;
   const draw = createRoseWindow(canvas);
 
   const DURATION = 2200;
-  const FADE = 350;
-  const start = performance.now();
+  const REVEAL = 1300;
+  let start = 0;
   let finished = false;
+  let waiting = false;
+  let humming: HTMLAudioElement | undefined;
+  let choir: HTMLAudioElement | undefined; // unlocked by the invitation's click
 
   const finish = () => {
     if (finished) return;
     finished = true;
     window.removeEventListener('keydown', finish);
+    fadeOut(humming, 600);
+    if (choir) void choir.play().catch(() => { /* not allowed: stay quiet */ });
+    else playSound('hallelujah');
     screen.style.pointerEvents = 'none';
-    screen.classList.add('loader-done'); // window swells with light while it fades
-    setTimeout(() => screen.remove(), FADE);
+    burstOpen(canvas, screen, REVEAL, () => screen.remove());
   };
-
-  if (!debugLoop) {
-    screen.style.cursor = 'pointer';
-    screen.addEventListener('click', finish);
-    window.addEventListener('keydown', finish);
-  }
 
   const tick = (now: number) => {
     if (finished) return;
@@ -284,8 +317,50 @@ export function initLoadingScreen() {
     fillText.style.clipPath = `inset(0 ${100 - progress}% 0 0)`;
     pcts.forEach((el) => { el.textContent = `${progress}%`; });
     draw(t, now - start);
-    if (t < 1) requestAnimationFrame(tick);
-    else finish();
+    if (t === 1 && !waiting) {
+      // Never started: the browser wants a click before any sound, so ask for one.
+      if (!humming?.paused || humming.currentTime > 0) return finish();
+      waiting = true;
+      screen.querySelector('[data-loader-body]')!.removeAttribute('aria-hidden');
+      enter.hidden = false;
+      enter.focus({ preventScroll: true });
+    }
+    requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+
+  const begin = () => {
+    if (!debugLoop) {
+      screen.style.cursor = 'pointer';
+      screen.addEventListener('click', finish);
+      window.addEventListener('keydown', finish);
+      humming = playSound('loading');
+    }
+    start = performance.now();
+    requestAnimationFrame(tick);
+  };
+
+  const root = document.documentElement;
+  if (debugLoop || !root.classList.contains('first-visit')) {
+    root.classList.remove('first-visit');
+    begin();
+    return;
+  }
+
+  // First visit: the raven asks about sound, and the answer starts the loading.
+  const main = document.querySelector<HTMLElement>('main');
+  if (main) main.inert = true;
+  const answers = screen.querySelectorAll<HTMLButtonElement>('[data-invite]');
+  answers[0].focus({ preventScroll: true });
+  answers.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); // begin() makes any click on the screen skip it
+      const on = btn.dataset.invite === 'on';
+      localStorage.setItem('welcomed', 'true');
+      setSound(on);
+      if (on) choir = unlockSound('hallelujah');
+      root.classList.remove('first-visit');
+      if (main) main.inert = false;
+      begin();
+    });
+  });
 }

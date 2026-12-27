@@ -36,17 +36,36 @@ def rect(im, x0, y0, x1, y1, color):
 # --- Grimoire: drawn on 48x32, book in the right 32px, cover swings out left.
 # PAD px are added on the left at the end, for the clasp at the cover's edge. ---
 PAD = 2
-book = load('grimoire.webp')
-# the back cover's leather, showing below the pages (the source icon stops at the paper)
-for row, line in enumerate(('...acBBBBBBBBBBBBBBBBBBBBBBDBa..', '...acCCCCCCCaCCCCCCCCCCCCCCCCa..', '....aaaaaaaa.aaaaaaaaaaaaaaaa...'), 28):
-    for col, c in enumerate(line):
-        book.putpixel((col, row), rgba({'a': A, 'c': C, 'B': B, 'C': C, 'D': D}[c]) if c != '.' else (0, 0, 0, 0))
-# cover: plain leather with a gold cross (safe to run on its own output)
-rect(book, 10, 7, 22, 19, B)
-for y in range(6, 20):
-    book.putpixel((15, y), rgba(E if y < 14 else F)), book.putpixel((16, y), rgba(E if y < 14 else F))
-for x in range(12, 20):
-    book.putpixel((x, 10), rgba(E)), book.putpixel((x, 11), rgba(F if x not in (15, 16) else E))
+
+
+def closed_book():
+    """32x32, drawn whole: a clean outline, with the wear kept inside it."""
+    im = Image.new('RGBA', (32, 32))
+    rect(im, 2, 2, 27, 30, A)
+    rect(im, 3, 3, 4, 29, C)                                  # spine
+    rect(im, 6, 3, 26, 23, B)                                 # front cover
+    rect(im, 6, 25, 25, 27, G), rect(im, 6, 26, 25, 26, H)    # pages, set back a little
+    rect(im, 5, 28, 26, 28, B), rect(im, 5, 29, 26, 29, C)    # back cover
+    for y in (7, 15, 23):                                     # raised cords round the spine
+        rect(im, 1, y - 1, 1, y + 2, A), rect(im, 2, y, 4, y, D), rect(im, 2, y + 1, 4, y + 1, B)
+    for x, y in ((2, 2), (27, 2), (2, 30), (27, 30)):         # rounded corners
+        im.putpixel((x, y), (0, 0, 0, 0))
+    rect(im, 6, 3, 25, 3, D)                                  # light along the top edge
+    rect(im, 6, 23, 26, 23, C), rect(im, 26, 4, 26, 22, C)    # shade along the others
+    for x, y, c in ((23, 6, D), (24, 7, D), (8, 19, C), (9, 20, C), (22, 20, C)):
+        im.putpixel((x, y), rgba(c))                          # scuffs
+    for x, y in ((25, 3), (26, 3), (26, 4)):                  # brass corners
+        im.putpixel((x, y), rgba(E))
+    for x, y in ((25, 23), (26, 23), (26, 22)):
+        im.putpixel((x, y), rgba(F))
+    rect(im, 15, 6, 16, 13, E), rect(im, 15, 14, 16, 19, F)   # gold cross
+    rect(im, 12, 10, 19, 10, E), rect(im, 12, 11, 14, 11, F), rect(im, 17, 11, 19, 11, F)
+    rect(im, 24, 13, 30, 17, A), rect(im, 25, 14, 28, 15, E)  # clasp
+    rect(im, 25, 16, 29, 16, F), rect(im, 29, 14, 29, 15, F), rect(im, 27, 15, 27, 15, C)
+    return im
+
+
+book = closed_book()
 book.save(PUB + 'grimoire.webp', lossless=True)
 HINGE = 21   # x where the front cover meets the spine
 GUTTER = 22  # x of the fold once it is open
@@ -86,13 +105,8 @@ def opened():
         for x in range(2, 45):
             edge = x in (2, 44) or y in (3, 30)
             put(im, x, y, A if edge else C if y > 26 or x < 4 else B)
-    # wear: knocked corners, chips and bumps, as on the closed cover
-    for x, y in ((2, 3), (3, 3), (2, 4), (44, 3), (43, 3), (44, 4), (2, 30), (44, 30), (43, 30), (44, 29), (2, 20), (44, 11), (14, 30), (33, 30), (34, 30)):
+    for x, y in ((2, 3), (44, 3), (2, 30), (44, 30)):  # rounded corners
         put(im, x, y, None)
-    for x, y in ((3, 4), (43, 4), (43, 29), (3, 20), (43, 11), (1, 9), (1, 10), (45, 21), (45, 22), (14, 29), (33, 29), (34, 29), (12, 2), (13, 2), (34, 2)):
-        put(im, x, y, A)
-    for x, y, c in ((12, 3, B), (13, 3, B), (34, 3, B), (2, 9, C), (2, 10, C), (44, 21, B), (44, 22, B)):
-        put(im, x, y, c)  # leather fills in behind each bump
     put(im, 4, 5, D), put(im, 42, 5, D), put(im, 42, 6, D)
     # page block, curved top and bottom, with the stack showing underneath
     for x in range(5, 42):
@@ -108,7 +122,6 @@ def opened():
     for x, y in ((5, 7), (41, 7), (41, 8), (5, 27), (41, 27), (41, 26)):  # soft page corners
         put(im, x, y, C)
     put(im, 40, 7, H), put(im, 40, 8, H), put(im, 39, 7, H)               # dog-ear
-    put(im, 9, 26, A), put(im, 31, 25, A)                                   # torn stack
     # writing follows the curve; each row bends at its own spot so the steps
     # never line up into a crease
     rows = ((8, 37, (30,), 1), (11, 39, (28, 35), -2), (14, 36, (33,), 0), (17, 38, (27, 31), 2), (20, 33, (30,), -1))

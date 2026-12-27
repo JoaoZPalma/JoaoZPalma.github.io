@@ -6,6 +6,7 @@
 //   projects   — project cards     (src/data/projects.json)
 //   map        — where it happened: places.json, joined to the lists above by
 //                their `place` id. Art comes from scripts/make-map.py.
+//                On big screens it leaves its tab and stays beside the others.
 //                Easter eggs: secrets.json and scripts/secrets.ts.
 // Tab switching lives in scripts/questlog.ts. Experience/education/certs
 // show images from public/ (experience takes 1 or a 2x2 of 4); descriptions
@@ -14,15 +15,16 @@ import projects from '../data/projects.json';
 import experience from '../data/experience.json';
 import education from '../data/education.json';
 import certs from '../data/certs.json';
+import Icon from './Icon.astro';
 import places from '../data/places.json';
 import secrets from '../data/secrets.json';
 
 const tabs = [
-  { id: 'experience', label: 'EXPERIENCE' },
-  { id: 'scrolls', label: 'SCROLLS' },
-  { id: 'projects', label: 'PROJECTS' },
-  { id: 'map', label: 'MAP' },
-];
+  { id: 'experience', label: 'EXPERIENCE', icon: 'sword' },
+  { id: 'scrolls', label: 'SCROLLS', icon: 'scroll' },
+  { id: 'projects', label: 'PROJECTS', icon: 'hammer' },
+  { id: 'map', label: 'MAP', icon: 'map' },
+] as const;
 
 // Newest first. Stable sort keeps the hand-tuned order within a given year.
 const sortedCerts = [...certs].sort((a, b) => Number(b.year) - Number(a.year));
@@ -36,11 +38,14 @@ const stops = places.map((place) => ({
   left: `${((place.x - MAP.pin / 2) / MAP.w) * 100}%`,
   top: `${((place.y - MAP.pin / 2) / MAP.h) * 100}%`,
   quests: [
-    ...experience.filter((e) => e.place === place.id).map((e) => ({ title: e.role, org: e.org, meta: e.meta })),
-    ...education.filter((e) => e.place === place.id).map((e) => ({ title: e.degree, org: e.school, meta: e.period })),
-  ],
-  side: projects.filter((p) => 'place' in p && p.place === place.id).map((p) => p.title.replace('LEI - ', '')),
+    ...experience.map((e, i) => ({ place: e.place, key: `experience-${i}`, title: e.role, org: e.org, meta: e.meta })),
+    ...education.map((e, i) => ({ place: e.place, key: `scrolls-${i}`, title: e.degree, org: e.school, meta: e.period })),
+  ].filter((quest) => quest.place === place.id),
+  side: projects
+    .map((p, i) => ({ place: p.place, key: `projects-${i}`, title: p.title.replace('LEI - ', '') }))
+    .filter((quest) => quest.place === place.id),
 }));
+const placeName = (id?: string) => places.find((place) => place.id === id)?.name;
 ---
 
 <div class="questlog-root p-2 h-full flex flex-col">
@@ -52,8 +57,9 @@ const stops = places.map((place) => ({
         data-tab={tab.id}
         role="tab"
         aria-selected={i === 0 ? 'true' : 'false'}
-        class="tab"
+        class:list={['tab', tab.id === 'map' && 'quest-map-tab']}
       >
+        <Icon name={tab.icon} />
         {tab.label}
       </button>
     ))}
@@ -62,9 +68,9 @@ const stops = places.map((place) => ({
   <section data-tab-scroll class="flex-1 min-h-0 overflow-y-auto pb-3 px-2 flex flex-col items-center">
     <!-- EXPERIENCE -->
     <div data-tab-panel="experience" class="w-full max-w-2xl">
-      <ul class="flex flex-col gap-6 mt-4">
-        {experience.map((exp) => (
-          <li class="flex items-start gap-4 md:gap-6">
+      <ul class="flex flex-col gap-6 md:gap-10 mt-4">
+        {experience.map((exp, i) => (
+          <li data-entry={`experience-${i}`} data-place={exp.place} class="quest-entry flex items-start gap-4 md:gap-6">
             <!-- one image fills the frame; several become a 2x2 grid -->
             <div class:list={[
               'grid place-items-center gap-1 shrink-0 size-24 md:size-40 border-4 border-secondary bg-darker_primary p-1.5 md:p-3',
@@ -85,6 +91,11 @@ const stops = places.map((place) => ({
                 {exp.meta}
               </p>
               <p class="text-xl md:text-2xl leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;" set:html={exp.description} />
+              {placeName(exp.place) && (
+                <button type="button" data-show-place={exp.place} class="place-link" aria-label={`Show ${placeName(exp.place)} on the map`}>
+                  <Icon name="map" /><span class="link">{placeName(exp.place)}</span>
+                </button>
+              )}
               {exp.available && exp.link && (
                 <a
                   href={exp.link}
@@ -105,8 +116,8 @@ const stops = places.map((place) => ({
     <!-- SCROLLS (schooling + certs) -->
     <div data-tab-panel="scrolls" class="hidden w-full max-w-2xl text-darker_secondary">
       <ul class="mt-4">
-        {education.map((edu) => (
-          <li class="flex items-center gap-4 md:gap-6">
+        {education.map((edu, i) => (
+          <li data-entry={`scrolls-${i}`} data-place={edu.place} class="quest-entry flex items-center gap-4 md:gap-6">
             <img src={edu.image} alt="" class="shrink-0 size-24 md:size-28 border-4 border-secondary bg-darker_primary p-1 object-contain pixelated" loading="lazy" />
             <div class="flex-1 min-w-0">
               <h3 class="text-2xl md:text-3xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
@@ -118,6 +129,11 @@ const stops = places.map((place) => ({
               <p class="text-xl italic -mt-1" style="font-family: AtlantisText; font-weight: 400;">
                 {edu.period}
               </p>
+              {placeName(edu.place) && (
+                <button type="button" data-show-place={edu.place} class="place-link" aria-label={`Show ${placeName(edu.place)} on the map`}>
+                  <Icon name="map" /><span class="link">{placeName(edu.place)}</span>
+                </button>
+              )}
             </div>
           </li>
         ))}
@@ -157,7 +173,7 @@ const stops = places.map((place) => ({
       <ul>
         {projects.map((project, index) => (
           <>
-            <li class:list={['flex items-start my-8 flex-col md:flex-row', index % 2 === 1 && 'md:flex-row-reverse']}>
+            <li data-entry={`projects-${index}`} data-place={project.place} class:list={['quest-entry flex items-start my-8 flex-col md:flex-row', index % 2 === 1 && 'md:flex-row-reverse']}>
               <div class:list={['flex items-start gap-4 md:contents', index % 2 === 1 ? 'flex-row-reverse' : 'text-right']}>
                 <img
                   class:list={[
@@ -179,6 +195,11 @@ const stops = places.map((place) => ({
                   {project.title}
                 </h2>
                 <p class="text-darker_secondary text-xl md:text-2xl leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;" set:html={project.description} />
+                {placeName(project.place) && (
+                  <button type="button" data-show-place={project.place} class="place-link" aria-label={`Show ${placeName(project.place)} on the map`}>
+                    <Icon name="map" /><span class="link">{placeName(project.place)}</span>
+                  </button>
+                )}
                 {project.available && (
                   <a
                     href={project.link}
@@ -201,10 +222,11 @@ const stops = places.map((place) => ({
         ))}
       </ul>
     </div>
+  </section>
 
-    <!-- MAP -->
-    <div data-tab-panel="map" class="hidden w-full max-w-2xl text-darker_secondary">
-      <div class="mt-4 flex flex-col md:flex-row items-center md:items-start gap-6">
+  <!-- MAP: a tab, or its own column when the window is wide (.quest-side) -->
+  <section data-tab-panel="map" class="quest-side hidden flex-1 min-h-0 overflow-y-auto pb-3 px-2 text-darker_secondary">
+      <div class="mt-4 w-full max-w-2xl mx-auto flex flex-col md:flex-row items-center md:items-start gap-6">
         <div data-secrets class="shrink-0 w-full md:w-[344px]">
         <div class="quest-map mx-auto">
           {secrets.map(({ id, label, box: [x, y, w, h], sound, text }) => (
@@ -241,28 +263,33 @@ const stops = places.map((place) => ({
             <p data-secret-count class="mt-1">Secrets found: 0/{secrets.length - 1}</p>
           </div>
         </div>
-        <ol class="flex-1 min-w-0 w-full flex flex-col gap-1">
+        <ol class="quest-stops flex-1 min-w-0 w-full flex flex-col gap-3">
           {stops.map((stop, i) => (
             <li data-stop={stop.id} class="quest-stop">
               <h3 class="text-2xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
-                {i + 1}. {stop.name}
+                <!-- covers the whole card; the quests below sit on top of it -->
+                <button type="button" data-pin={stop.id} aria-pressed="false" class="cursor-pointer text-left after:absolute after:inset-0">
+                  {i + 1}. {stop.name}
+                </button>
               </h3>
               <p class="text-lg italic" style="font-family: AtlantisText; font-weight: 400;">{stop.region}</p>
               {stop.quests.map((quest) => (
                 <p class="text-xl leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;">
-                  <strong>{quest.title}</strong>, {quest.org}
+                  <button type="button" data-goto={quest.key} class="link relative cursor-pointer text-left" style="font-weight: 700;">{quest.title}</button>, {quest.org}
                   <span class="block text-lg italic">{quest.meta}</span>
                 </p>
               ))}
               {stop.side.length > 0 && (
                 <p class="text-lg leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;">
-                  Side quests: {stop.side.join(', ')}
+                  Side quests:{' '}
+                  {stop.side.map((quest, n) => (
+                    <Fragment>{n > 0 && ', '}<button type="button" data-goto={quest.key} class="link relative cursor-pointer text-left">{quest.title}</button></Fragment>
+                  ))}
                 </p>
               )}
             </li>
           ))}
         </ol>
       </div>
-    </div>
   </section>
 </div>

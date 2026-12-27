@@ -103,3 +103,17 @@ save('dice_crit', mix(1.5, *tune, *chord, *sparkle, peak=.7))
 # Plain success and failure: the same console, two soft notes up or down.
 save('dice_pass', mix(.5, (0, .7, note(G5, .14, 1.6)), (.09, 1, note(C6, .4, 1.6)), peak=.7))
 save('dice_fail', mix(.55, (0, .8, note(E5 / 2, .2, 1.5)), (.13, 1, note(C5 / 2 * .944, .42, 1.5)), peak=.7))
+
+
+# --- The raven's beak on the floor: two dry, woody taps. .4s apart, like the
+# strikes in @keyframes peck (global.css). ---
+rng.bit_generator.state = {'bit_generator': 'PCG64', 'state': {'state': 116890502186311372116791127415360885135, 'inc': 7937318808080196428804369945471644491}, 'has_uint32': 0, 'uinteger': 0}  # the take that was picked
+
+
+def tap(pitch):
+    t = seconds(.09)
+    wood = sum(g * np.sin(2 * np.pi * pitch * r * t) * np.exp(-t / d) for r, g, d in ((1, 1, .014), (2.6, .6, .007), (.36, .7, .02)))
+    return (wood + .8 * rng.standard_normal(t.size) * np.exp(-t / .0015)) * np.minimum(1, t / .0004)
+
+
+save('peck', mix(.6, (0, 1, tap(1250)), (.4, .85, tap(1120)), peak=.7))

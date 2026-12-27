@@ -78,7 +78,7 @@ src/
     notes.ts             List <-> detail visibility swaps (views are all
                          pre-rendered static HTML).
     widgets.ts           Theme toggle, sound toggle, mobile controls drawer,
-                         chest hover sound/close-animation, eye follows
+                         icon hovers and their sounds, eye follows
                          cursor, loading-screen animation.
   styles/global.css      Tailwind v4 import, @font-face (AtlantisText,
                          4 weights), color tokens (@theme), dark palette
@@ -88,7 +88,8 @@ scripts/make-sprites.py  Draws the sprite sheets (grimoire, lantern, speaker,
                          d20) into public/. Rerun after editing it.
 scripts/make-paladin.py  Draws the armoured portrait and the helmet.
 scripts/make-map.py      Draws the quest map and its pins.
-scripts/make-sounds.py   Synthesises the helmet and dice sounds.
+scripts/make-sounds.py   Synthesises the helmet, dice and beak sounds.
+scripts/make-icons.py    Draws the button and tab icons.
 public/                  Static assets served at / (images, sounds/, fonts/)
 .github/workflows/deploy.yml  Push to main -> build -> GitHub Pages
 ```
@@ -110,17 +111,24 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   before first paint (no flash).
 - **Loading screen is a joke.** The site is fully loaded behind it. Shown on
   every page load: over 2.2 s a stained-glass rose window lights up on a 96px
-  canvas (`rosewindow.ts`) and the codex opens, then it all fades. Any click or key
-  skips it. Knobs: `DURATION`/`FADE` in `initLoadingScreen`
+  canvas (`rosewindow.ts`) and the codex opens, then a ring of
+  light opens from it onto the page, in pixels (`reveal.ts`; keep it a ring, a
+  full bright screen is a flashbang). Any click or key
+  skips it. Knobs: `DURATION`/`REVEAL` in `initLoadingScreen`
   (`src/scripts/widgets.ts`). Skipped entirely under
   `prefers-reduced-motion`, which also stills animations (`global.css`).
+  Browsers mute a page until its first click, so a first visit starts with an
+  invitation to turn sound on (`welcomed` in localStorage; `?welcome` shows it
+  again). Its click unlocks `loading` and `hallelujah`. On later visits with
+  sound on, a browser that blocked `loading` gets a "Press to enter" at 100%, and
+  that press plays `hallelujah`. With sound off the page opens by itself.
 - **Stat rolls**: `data-roll="WIS"` buttons roll a d20 + D&D modifier against
   DC 10 (`roll.ts`); natural 20 and 1 always win. One shared `RollCard`. The
   die is rigged to land on unseen jokes until all 4 of a stat are found
   (`rollDie`, resets on reload), then it is fair.
 - **Icons on touch screens**: nothing hovers, so `initIdleIcons` (`widgets.ts`)
   gives visible icons `.play` in turns. A new animated icon needs a `.play`
-  selector next to its `:hover` one, and an entry in that function's list.
+  selector of its own, and an entry in that function's list.
 - **Theme of the copy**: a paladin. Monsters, curses and demons are things to
   fight or find, never to serve: no pacts, patrons, rituals or summoning.
 - **Portrait** (`Profile.astro`, `helmet.ts`): `scripts/make-paladin.py` draws
@@ -131,19 +139,33 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   The script holds five designs; `CHOSEN` picks one (then re-run `make-og.py`).
   The plumed ones need about 80px of room above the portrait on phones.
 - **Quest map** (Projects.astro, MAP tab): `places.json` holds the stops, oldest
-  first. Experience, education and projects join them with a `place` id. For a
+  first. Experience, education and projects join them with a `place` id.
+  Pins, places and quests link to each other (`questlog.ts`). From 1200px wide
+  the map sits beside the tabs (`.quest-side`); below that it is a tab. For a
   new stop, add a 16x16 pin to `PINS` in `scripts/make-map.py` and re-run it.
   Easter eggs are in `secrets.json` (box = x, y, w, h on the map grid), their
   scenes in global.css (`.secret`), their logic in `secrets.ts`.
 - **Windows** (`Panel.astro`): a column, so content fills what the header leaves.
   Use `h-full` inside; no extra bottom padding to dodge clipping.
+- **Button icons** (`Icon.astro`): 16x16 drawings in `scripts/make-icons.py`; the
+  name list in the component must keep the same order.
+- **Recorded sounds**, trimmed. CC0: `page_turn.wav` is `book_flip.8` from
+  StarNinjas' "10 Book Page Flips" (OpenGameArt); `zipper.wav` is Kenney's
+  `handleSmallLeather` (RPG Audio) followed by BigSoundBank's zip no. 1864.
+  `loading.mp3` is cut from isaiah658's "Heavenly Loop" (OpenGameArt, CC0).
+  `hallelujah.mp3` is the orchestra's opening of Handel's Hallelujah by the MIT
+  Concert Choir (Wikimedia Commons), CC BY-SA 2.0: the credit in `Faq.astro` is
+  required, and the clip keeps that licence.
+- **Icon hovers** (`initHoverIcons`): a mouse adds `.play`, never `:hover`, so
+  each move finishes before the next one starts. Its `HOVERS` list also holds
+  the sound each icon makes and when.
 - **Vim keys** (`vim.ts`): h/j/k/l move focus to the nearest control in the top
   window or page, else scroll; `:` opens `VimBar`. `:set novim` is remembered
   in localStorage `vim-keys`. New ex commands go in `run()`.
 - **Mobile vs desktop are separate markup trees** (Tailwind `md:` show/hide),
   same as the original React version. When changing main-page content,
   remember to update both the mobile and the desktop block in `index.astro`.
-- **Tooltips** (stats, inventory desktop) are pure CSS `group-hover` /
+- **Tooltips** (inventory desktop) are pure CSS `group-hover` /
   `group-focus` / `group-has-[:focus-visible]` — no JS.
 - **Border scale is 3 tiers**: `border-16` outer frames (main card, desktop
   popups), `border-6` interactive chunks (buttons, list items, inventory
