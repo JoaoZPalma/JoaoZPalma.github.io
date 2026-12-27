@@ -1,32 +1,31 @@
 // Tiny vanilla replacement for howler — each play spawns a fresh Audio so
 // rapid clicks can overlap.
 export type SoundName =
-  | 'click1' | 'click1_low' | 'click2_low' | 'click2'
+  | 'click1' | 'click2'
   | 'bird' | 'chest_open' | 'light_torch' | 'puff_torch'
   | 'helmet_on' | 'helmet_drop' | 'dice_roll' | 'dice_crit' | 'dice_pass' | 'dice_fail' | 'page_turn' | 'peck' | 'zipper' | 'loading' | 'hallelujah';
 
-const SOUNDS: Record<SoundName, { src: string; volume: number }> = {
-  click1: { src: '/sounds/click1.mp3', volume: 0.6 },
-  click1_low: { src: '/sounds/click1.mp3', volume: 0.25 },
-  click2: { src: '/sounds/click2.mp3', volume: 0.6 },
-  click2_low: { src: '/sounds/click2.mp3', volume: 0.4 },
-  bird: { src: '/sounds/bird.wav', volume: 0.8 },
-  chest_open: { src: '/sounds/chest_open.wav', volume: 0.8 },
-  light_torch: { src: '/sounds/light_torch.wav', volume: 0.8 },
-  puff_torch: { src: '/sounds/puff_torch.wav', volume: 0.8 },
+// No volumes here: iPhones ignore them, so scripts/level-sounds.py levels the files.
+const SOUNDS: Record<SoundName, string> = {
+  click1: '/sounds/click1.mp3',
+  click2: '/sounds/click2.mp3',
+  bird: '/sounds/bird.wav',
+  chest_open: '/sounds/chest_open.wav',
+  light_torch: '/sounds/light_torch.wav',
+  puff_torch: '/sounds/puff_torch.wav',
   // drawn by scripts/make-sounds.py
-  helmet_on: { src: '/sounds/helmet_on.wav', volume: 0.4 },
-  helmet_drop: { src: '/sounds/helmet_drop.wav', volume: 0.45 },
-  dice_roll: { src: '/sounds/dice_roll.wav', volume: 0.5 },
-  dice_crit: { src: '/sounds/dice_crit.wav', volume: 0.4 },
-  dice_pass: { src: '/sounds/dice_pass.wav', volume: 0.35 },
-  dice_fail: { src: '/sounds/dice_fail.wav', volume: 0.35 },
-  peck: { src: '/sounds/peck.wav', volume: 0.45 },
+  helmet_on: '/sounds/helmet_on.wav',
+  helmet_drop: '/sounds/helmet_drop.wav',
+  dice_roll: '/sounds/dice_roll.wav',
+  dice_crit: '/sounds/dice_crit.wav',
+  dice_pass: '/sounds/dice_pass.wav',
+  dice_fail: '/sounds/dice_fail.wav',
+  peck: '/sounds/peck.wav',
   // real recordings, CC0 (sources in ARCHITECTURE.md)
-  page_turn: { src: '/sounds/page_turn.wav', volume: 0.5 },
-  zipper: { src: '/sounds/zipper.wav', volume: 0.5 },
-  loading: { src: '/sounds/loading.mp3', volume: 0.4 },
-  hallelujah: { src: '/sounds/hallelujah.mp3', volume: 0.5 },
+  page_turn: '/sounds/page_turn.wav',
+  zipper: '/sounds/zipper.wav',
+  loading: '/sounds/loading.mp3',
+  hallelujah: '/sounds/hallelujah.mp3',
 };
 
 const STORAGE_KEY = 'sound-enabled';
@@ -35,13 +34,12 @@ let soundEnabled = localStorage.getItem(STORAGE_KEY) !== 'false';
 
 export const playSound = (name: SoundName): HTMLAudioElement | undefined => {
   if (!soundEnabled) return;
-  const def = SOUNDS[name];
-  if (!def) {
+  const src = SOUNDS[name];
+  if (!src) {
     console.warn(`Sound "${name}" not found.`);
     return;
   }
-  const audio = new Audio(def.src);
-  audio.volume = def.volume;
+  const audio = new Audio(src);
   void audio.play().catch(() => { /* autoplay restrictions: ignore */ });
   return audio;
 };
@@ -51,7 +49,7 @@ export const preloadSound = (name: SoundName): void => {
   if (!soundEnabled) return;
   const audio = new Audio();
   audio.preload = 'auto';
-  audio.src = SOUNDS[name].src;
+  audio.src = SOUNDS[name];
 };
 
 /**
@@ -59,8 +57,7 @@ export const preloadSound = (name: SoundName): void => {
  * started during a click. Call this in the click; play() the result when due.
  */
 export const unlockSound = (name: SoundName): HTMLAudioElement => {
-  const audio = new Audio(SOUNDS[name].src);
-  audio.volume = SOUNDS[name].volume;
+  const audio = new Audio(SOUNDS[name]);
   audio.muted = true;
   const reset = () => {
     audio.pause();

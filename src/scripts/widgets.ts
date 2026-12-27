@@ -317,7 +317,8 @@ export function initLoadingScreen() {
     fillText.style.clipPath = `inset(0 ${100 - progress}% 0 0)`;
     pcts.forEach((el) => { el.textContent = `${progress}%`; });
     draw(t, now - start);
-    if (t === 1 && !waiting) {
+    // Stay on 100% until the fonts are in (4s at most), so nobody sees them swap.
+    if (t === 1 && !waiting && (document.fonts.status === 'loaded' || elapsed > 4000 / DURATION)) {
       // Never started: the browser wants a click before any sound, so ask for one.
       if (!humming?.paused || humming.currentTime > 0) return finish();
       waiting = true;

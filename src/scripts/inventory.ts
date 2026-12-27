@@ -22,7 +22,7 @@ function clampToScreen(tooltip: HTMLElement) {
 export function initInventory() {
   document.querySelectorAll<HTMLElement>('.inventory-root').forEach((root) => {
     root.querySelectorAll<HTMLElement>('[data-cell="desktop"]').forEach((cell) => {
-      cell.querySelector('a')?.addEventListener('click', () => playSound('click1_low'));
+      cell.querySelector('a')?.addEventListener('click', () => playSound('click1'));
       const tooltip = cell.querySelector<HTMLElement>('[data-tooltip]');
       if (!tooltip) return;
       cell.addEventListener('mouseenter', () => clampToScreen(tooltip));
@@ -51,7 +51,7 @@ export function initInventory() {
       cell.addEventListener('dblclick', () => {
         const link = cell.querySelector('a')?.href;
         if (!link) return;
-        playSound('click1_low');
+        playSound('click1');
         window.open(link, '_blank', 'noopener,noreferrer');
       });
     });

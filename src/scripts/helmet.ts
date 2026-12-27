@@ -194,7 +194,7 @@ export function initHelmets() {
           return move(dx * 0.08, Math.min(0, dy * 0.4));
         }
         drag.loose = true;
-        playSound('click1_low');
+        playSound('click1');
       }
       helmet.classList.add('dragging');
       const x = drag.from.x + dx;

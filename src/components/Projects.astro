@@ -81,16 +81,16 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
               ))}
             </div>
             <div class="flex-1 min-w-0 text-darker_secondary">
-              <h3 class="text-2xl md:text-3xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
+              <h3 class="text-2xl md:text-3xl leading-tight" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
                 {exp.role}
               </h3>
-              <p class="text-2xl" style="font-family: AtlantisText; font-weight: 500;">
+              <p class="text-2xl" style="font-family: AtlantisText, AtlantisFallback; font-weight: 500;">
                 {exp.org}
               </p>
-              <p class="text-xl italic -mt-1" style="font-family: AtlantisText; font-weight: 400;">
+              <p class="text-xl italic -mt-1" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
                 {exp.meta}
               </p>
-              <p class="text-xl md:text-2xl leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;" set:html={exp.description} />
+              <p class="text-xl md:text-2xl leading-snug mt-1" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;" set:html={exp.description} />
               {placeName(exp.place) && (
                 <button type="button" data-show-place={exp.place} class="place-link" aria-label={`Show ${placeName(exp.place)} on the map`}>
                   <Icon name="map" /><span class="link">{placeName(exp.place)}</span>
@@ -100,7 +100,7 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
                 <a
                   href={exp.link}
                   class="link text-darker_secondary text-2xl"
-                  style="font-family: AtlantisText; font-weight: 400;"
+                  style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -120,13 +120,13 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
           <li data-entry={`scrolls-${i}`} data-place={edu.place} class="quest-entry flex items-center gap-4 md:gap-6">
             <img src={edu.image} alt="" class="shrink-0 size-24 md:size-28 border-4 border-secondary bg-darker_primary p-1 object-contain pixelated" loading="lazy" />
             <div class="flex-1 min-w-0">
-              <h3 class="text-2xl md:text-3xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
+              <h3 class="text-2xl md:text-3xl leading-tight" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
                 {edu.degree}
               </h3>
-              <p class="text-2xl" style="font-family: AtlantisText; font-weight: 500;">
+              <p class="text-2xl" style="font-family: AtlantisText, AtlantisFallback; font-weight: 500;">
                 {edu.school}
               </p>
-              <p class="text-xl italic -mt-1" style="font-family: AtlantisText; font-weight: 400;">
+              <p class="text-xl italic -mt-1" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
                 {edu.period}
               </p>
               {placeName(edu.place) && (
@@ -144,10 +144,10 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
         {featuredCerts.map((cert) => (
           <li class="flex flex-col items-center text-center border-4 border-secondary bg-darker_primary px-1 py-2 md:p-3">
             <img src={cert.image} alt="" class="size-14 md:size-20 object-contain mb-2" loading="lazy" />
-            <p class="text-[13px] md:text-xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
+            <p class="text-[13px] md:text-xl leading-tight" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
               {cert.title}
             </p>
-            <p class="text-[13px] md:text-lg leading-tight italic mt-auto pt-1" style="font-family: AtlantisText; font-weight: 400;">
+            <p class="text-[13px] md:text-lg leading-tight italic mt-auto pt-1" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
               {cert.issuer} · {cert.year}
             </p>
           </li>
@@ -160,8 +160,8 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
           <li class="flex items-center gap-3">
             <img src={cert.image} alt="" class="shrink-0 size-10 object-contain" loading="lazy" />
             <div class="min-w-0 leading-tight">
-              <p class="text-lg" style="font-family: AtlantisText; font-weight: 700;">{cert.title}</p>
-              <p class="text-base italic" style="font-family: AtlantisText; font-weight: 400;">{cert.issuer} · {cert.year}</p>
+              <p class="text-lg" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">{cert.title}</p>
+              <p class="text-base italic" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">{cert.issuer} · {cert.year}</p>
             </div>
           </li>
         ))}
@@ -186,15 +186,15 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
                   height="160"
                   loading="lazy"
                 />
-                <h2 class="text-darker_secondary text-2xl leading-tight md:hidden" style="font-family: AtlantisText; font-weight: 700;">
+                <h2 class="text-darker_secondary text-2xl leading-tight md:hidden" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
                   {project.title}
                 </h2>
               </div>
               <article class:list={['flex-1 text-end md:-mt-2', index % 2 === 1 ? 'text-start md:mr-4 md:ml-2' : 'md:ml-4 md:mr-2']}>
-                <h2 class="text-darker_secondary text-3xl leading-tight hidden md:block" style="font-family: AtlantisText; font-weight: 700;">
+                <h2 class="text-darker_secondary text-3xl leading-tight hidden md:block" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
                   {project.title}
                 </h2>
-                <p class="text-darker_secondary text-xl md:text-2xl leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;" set:html={project.description} />
+                <p class="text-darker_secondary text-xl md:text-2xl leading-snug mt-1" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;" set:html={project.description} />
                 {placeName(project.place) && (
                   <button type="button" data-show-place={project.place} class="place-link" aria-label={`Show ${placeName(project.place)} on the map`}>
                     <Icon name="map" /><span class="link">{placeName(project.place)}</span>
@@ -204,7 +204,7 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
                   <a
                     href={project.link}
                     class="link text-darker_secondary text-2xl"
-                    style="font-family: AtlantisText; font-weight: 400;"
+                    style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -214,7 +214,7 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
               </article>
             </li>
             {index < projects.length - 1 && (
-              <li class="flex justify-center text-darker_secondary text-2xl leading-none" style="font-family: AtlantisText; font-weight: 400;">
+              <li class="flex justify-center text-darker_secondary text-2xl leading-none" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
                 -----------
               </li>
             )}
@@ -258,7 +258,7 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
             </button>
           ))}
         </div>
-          <div class="text-lg leading-snug text-center mt-3" style="font-family: AtlantisText; font-weight: 400;" aria-live="polite">
+          <div class="text-lg leading-snug text-center mt-3" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;" aria-live="polite">
             <p data-secret-text class="italic">(not to scale, the cartographer is a web developer)</p>
             <p data-secret-count class="mt-1">Secrets found: 0/{secrets.length - 1}</p>
           </div>
@@ -266,21 +266,21 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
         <ol class="quest-stops flex-1 min-w-0 w-full flex flex-col gap-3">
           {stops.map((stop, i) => (
             <li data-stop={stop.id} class="quest-stop">
-              <h3 class="text-2xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
+              <h3 class="text-2xl leading-tight" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
                 <!-- covers the whole card; the quests below sit on top of it -->
                 <button type="button" data-pin={stop.id} aria-pressed="false" class="cursor-pointer text-left after:absolute after:inset-0">
                   {i + 1}. {stop.name}
                 </button>
               </h3>
-              <p class="text-lg italic" style="font-family: AtlantisText; font-weight: 400;">{stop.region}</p>
+              <p class="text-lg italic" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">{stop.region}</p>
               {stop.quests.map((quest) => (
-                <p class="text-xl leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;">
+                <p class="text-xl leading-snug mt-1" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
                   <button type="button" data-goto={quest.key} class="link relative cursor-pointer text-left" style="font-weight: 700;">{quest.title}</button>, {quest.org}
                   <span class="block text-lg italic">{quest.meta}</span>
                 </p>
               ))}
               {stop.side.length > 0 && (
-                <p class="text-lg leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;">
+                <p class="text-lg leading-snug mt-1" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
                   Side quests:{' '}
                   {stop.side.map((quest, n) => (
                     <Fragment>{n > 0 && ', '}<button type="button" data-goto={quest.key} class="link relative cursor-pointer text-left">{quest.title}</button></Fragment>

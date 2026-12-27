@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 PUB = 'public/'
 BG, INK, PAPER, SHADE, WOOD = '#3c2d1e', '#251d13', '#cbaf7c', '#af9669', '#3c2d1e'
-font = lambda name, size: ImageFont.truetype(f'{PUB}fonts/{name}.ttf', size)
+font = lambda name, size: ImageFont.truetype(f'scripts/fonts/{name}.ttf', size)
 load = lambda name: Image.open(PUB + name).convert('RGBA')
 
 card = Image.new('RGBA', (1200, 630), BG)

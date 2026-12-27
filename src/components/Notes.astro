@@ -60,7 +60,7 @@ const tabs = [
       {tabs.map((tab, i) => (
         <div data-notes-tab-panel={tab.key} class:list={['w-full max-w-2xl flex flex-col gap-4 mt-6', i !== 0 && 'hidden']}>
           {tab.items.length === 0 && (
-            <p class="text-darker_secondary text-2xl text-center" style="font-family: AtlantisText; font-weight: 400;">
+            <p class="text-darker_secondary text-2xl text-center" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
               Nothing inscribed here yet...
             </p>
           )}
@@ -68,7 +68,7 @@ const tabs = [
             <button
               data-note-open={entry.id}
               class="border-6 border-secondary bg-darker_primary transition-colors w-full text-left text-darker_secondary text-3xl flex flex-col items-start p-4 hover:bg-lighter_button hover:cursor-pointer"
-              style="font-family: AtlantisText; font-weight: 700;"
+              style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;"
               aria-label={`Read ${tab.key === 'tomes' ? 'book review' : 'note'}: ${entry.data.title}, created on ${fmtDate(entry.data.date)}`}
             >
               <span class="flex w-full gap-4">
@@ -83,12 +83,12 @@ const tabs = [
                 <span class="flex flex-col items-start flex-1 min-w-0">
                   <span class="flex w-full justify-between items-center">
                     <span>{entry.data.title}</span>
-                    <span class="ml-2 text-3xl" style="font-family: AtlantisText; font-weight: 900;" aria-hidden="true">&gt;</span>
+                    <span class="ml-2 text-3xl" style="font-family: AtlantisText, AtlantisFallback; font-weight: 900;" aria-hidden="true">&gt;</span>
                   </span>
                   {tab.key === 'tomes' && entry.data.tags.length > 0 && (
                     <span class="flex flex-wrap gap-2 mt-2">
                       {entry.data.tags.map((tag) => (
-                        <span class="text-darker_secondary text-base border-4 border-secondary bg-primary px-2 py-0.5 whitespace-nowrap" style="font-family: AtlantisText; font-weight: 700;">
+                        <span class="text-darker_secondary text-base border-4 border-secondary bg-primary px-2 py-0.5 whitespace-nowrap" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
                           {tag}
                         </span>
                       ))}
@@ -107,7 +107,7 @@ const tabs = [
                       ))}
                     </span>
                   )}
-                  <span class="text-lg mt-2" style="font-family: AtlantisText; font-weight: 400;">
+                  <span class="text-lg mt-2" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
                     {entry.data.author ? `${entry.data.author} · ${fmtDate(entry.data.date)}` : fmtDate(entry.data.date)}
                   </span>
                 </span>
@@ -127,7 +127,7 @@ const tabs = [
         <div data-note-detail={entry.id} class="hidden h-full">
           <section class="h-full overflow-y-auto pb-3 flex flex-col">
             <!-- equal sides keep the title centred in the window; phones show just the arrow, to leave it room -->
-            <div class="grid grid-cols-[3rem_1fr_3rem] md:grid-cols-[8rem_1fr_8rem] items-center gap-3 mt-2 mb-6 px-2 text-darker_secondary" style="font-family: AtlantisText; font-weight: 700;">
+            <div class="grid grid-cols-[3rem_1fr_3rem] md:grid-cols-[8rem_1fr_8rem] items-center gap-3 mt-2 mb-6 px-2 text-darker_secondary" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
               <button
                 data-note-back
                 class="justify-self-start flex items-center gap-2 text-2xl p-2 md:px-3 md:py-1 border-4 border-secondary bg-darker_primary hover:bg-lighter_button transition-colors cursor-pointer"
@@ -135,7 +135,7 @@ const tabs = [
               >
                 <Icon name="left" /><span class="max-md:hidden">Back</span>
               </button>
-              <h1 class="text-3xl md:text-4xl leading-tight text-center text-balance">{entry.data.title}</h1>
+              <h3 class="text-3xl md:text-4xl leading-tight text-center text-balance">{entry.data.title}</h3>
             </div>
 
             {tab.key === 'tomes' && (
@@ -143,7 +143,7 @@ const tabs = [
                 {entry.data.tags.length > 0 && (
                   <div class="flex gap-2 -mt-4 mb-2">
                     {entry.data.tags.map((tag) => (
-                      <span class="text-darker_secondary text-base border-4 border-secondary bg-darker_primary px-2 py-0.5" style="font-family: AtlantisText; font-weight: 700;">
+                      <span class="text-darker_secondary text-base border-4 border-secondary bg-darker_primary px-2 py-0.5" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
                         {tag}
                       </span>
                     ))}
@@ -158,7 +158,7 @@ const tabs = [
                   />
                 )}
                 {entry.data.author && (
-                  <p class="text-darker_secondary text-2xl" style="font-family: AtlantisText; font-weight: 500;">
+                  <p class="text-darker_secondary text-2xl" style="font-family: AtlantisText, AtlantisFallback; font-weight: 500;">
                     by {entry.data.author}
                   </p>
                 )}
@@ -181,11 +181,11 @@ const tabs = [
             <div class="flex-1 mb-6">
               <div
                 class="prose-links text-darker_secondary text-2xl leading-relaxed [&>p]:mb-4 [&_em]:italic"
-                style="font-family: AtlantisText; font-weight: 400;"
+                style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;"
               >
                 <Content />
               </div>
-              <div class="text-darker_secondary text-lg mt-6" style="font-family: AtlantisText; font-weight: 400;">
+              <div class="text-darker_secondary text-lg mt-6" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
                 Created: {fmtDate(entry.data.date)}
               </div>
             </div>
@@ -195,19 +195,19 @@ const tabs = [
                 data-note-prev={index > 0 ? tab.items[index - 1].id : undefined}
                 disabled={index === 0}
                 class="flex items-center gap-2 text-darker_secondary text-xl md:text-2xl px-2 md:px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button transition-colors hover:cursor-pointer"
-                style="font-family: AtlantisText; font-weight: 700;"
+                style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;"
                 aria-label="Go to previous note"
               >
                 <Icon name="left" />Previous
               </button>
-              <span class="text-darker_secondary text-xl" style="font-family: AtlantisText; font-weight: 400;" aria-live="polite">
+              <span class="text-darker_secondary text-xl" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;" aria-live="polite">
                 {index + 1} of {tab.items.length}
               </span>
               <button
                 data-note-next={index < tab.items.length - 1 ? tab.items[index + 1].id : undefined}
                 disabled={index === tab.items.length - 1}
                 class="flex items-center gap-2 text-darker_secondary text-xl md:text-2xl px-2 md:px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button transition-colors hover:cursor-pointer"
-                style="font-family: AtlantisText; font-weight: 700;"
+                style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;"
                 aria-label="Go to next note"
               >
                 Next<Icon name="right" />

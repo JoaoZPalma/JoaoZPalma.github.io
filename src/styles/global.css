@@ -3,7 +3,7 @@
 @font-face {
   font-family: "AtlantisText";
   src: local("AtlantisText-Regular"),
-    url("/fonts/AtlantisText-Regular.ttf") format("truetype");
+    url("/fonts/AtlantisText-Regular.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
@@ -11,7 +11,7 @@
 @font-face {
   font-family: "AtlantisText";
   src: local("AtlantisText-Bold"),
-    url("/fonts/AtlantisText-Bold.ttf") format("truetype");
+    url("/fonts/AtlantisText-Bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
@@ -19,7 +19,7 @@
 @font-face {
   font-family: "AtlantisText";
   src: local("AtlantisHeadline-Bold"),
-    url("/fonts/AtlantisHeadline-Bold.ttf") format("truetype");
+    url("/fonts/AtlantisHeadline-Bold.woff2") format("woff2");
   font-weight: 900;
   font-display: swap;
 }
@@ -27,9 +27,51 @@
 @font-face {
   font-family: "AtlantisText";
   src: local("Atlantis-RegularSmallCaps"),
-    url("/fonts/Atlantis-RegularSmallCaps.ttf") format("truetype");
+    url("/fonts/Atlantis-RegularSmallCaps.woff2") format("woff2");
   font-weight: 500;
   font-display: swap;
+}
+
+/* Holds the page while Atlantis loads: a system font squeezed to the same width
+   and height, so nothing moves when the real one arrives. */
+@font-face {
+  font-family: "AtlantisFallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto");
+  font-weight: 400;
+  size-adjust: 88.8%;
+  ascent-override: 123.9%;
+  descent-override: 45.0%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "AtlantisFallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto");
+  font-weight: 500;
+  size-adjust: 92.3%;
+  ascent-override: 119.2%;
+  descent-override: 43.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "AtlantisFallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold");
+  font-weight: 700;
+  size-adjust: 92.9%;
+  ascent-override: 118.4%;
+  descent-override: 43.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "AtlantisFallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold");
+  font-weight: 900;
+  size-adjust: 131.7%; /* matched on capitals, all it is used for */
+  ascent-override: 83.5%;
+  descent-override: 30.4%;
+  line-gap-override: 0%;
 }
 
 :root {

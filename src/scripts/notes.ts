@@ -13,7 +13,7 @@ export function initNotes() {
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
         if (tab.getAttribute('aria-selected') === 'true') return;
-        playSound('click1_low');
+        playSound('click1');
         const key = tab.dataset.notesTab!;
         tabs.forEach((t) => {
           const active = t === tab;
@@ -30,28 +30,28 @@ export function initNotes() {
 
     root.querySelectorAll<HTMLElement>('[data-note-open]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        playSound('click1_low');
+        playSound('click1');
         show(btn.dataset.noteOpen!);
       });
     });
 
     root.querySelectorAll<HTMLElement>('[data-note-back]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        playSound('click2_low');
+        playSound('click2');
         show(null);
       });
     });
 
     root.querySelectorAll<HTMLElement>('[data-note-prev]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        playSound('click2_low');
+        playSound('click2');
         show(btn.dataset.notePrev!);
       });
     });
 
     root.querySelectorAll<HTMLElement>('[data-note-next]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        playSound('click1_low');
+        playSound('click1');
         show(btn.dataset.noteNext!);
       });
     });

@@ -1,8 +1,30 @@
 ---
 import '../styles/global.css';
 
-const title = "João Palma | Palma's Illuminated Codex";
-const description = 'Full-stack developer and code paladin. Laravel, Vue and Kubernetes, bound in an RPG character sheet.';
+import { person, title, description } from '../data/person';
+
+// Tells Google and AI tools who the page is about.
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${Astro.site}#website`, url: Astro.site, name: "Palma's Illuminated Codex", alternateName: person.name, inLanguage: 'en' },
+    { '@type': 'ProfilePage', '@id': `${Astro.site}#page`, url: Astro.site, name: title, description, isPartOf: { '@id': `${Astro.site}#website` }, mainEntity: { '@id': `${Astro.site}#person` } },
+    {
+      '@type': 'Person',
+      '@id': `${Astro.site}#person`,
+      name: person.name,
+      url: Astro.site,
+      image: new URL('/og.png', Astro.site),
+      jobTitle: person.job.role,
+      worksFor: { '@type': 'Organization', name: person.job.org },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: person.education.school },
+      email: `mailto:${person.email}`,
+      description,
+      knowsAbout: person.skills,
+      sameAs: person.links.map((l) => l.url),
+    },
+  ],
+};
 const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
 ---
 
@@ -14,7 +36,10 @@ const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={Astro.site} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text summary" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Palma's Illuminated Codex" />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:url" content={Astro.site} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -24,9 +49,11 @@ const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
     <meta property="og:image:alt" content="Palma's Illuminated Codex: a pixel-art character sheet with a portrait of João in a paladin's armour" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="preload" href="/fonts/AtlantisText-Regular.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="/fonts/AtlantisText-Bold.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="/fonts/AtlantisHeadline-Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/AtlantisText-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/AtlantisText-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/AtlantisHeadline-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Atlantis-RegularSmallCaps.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
     <script is:inline>
       // Runs before paint: restore saved theme (no flash of wrong colors).
       if (localStorage.getItem('theme') === 'dark') {

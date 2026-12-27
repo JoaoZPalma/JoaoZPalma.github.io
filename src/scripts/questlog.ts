@@ -51,7 +51,7 @@ export function initQuestLog() {
         const place = pin.dataset.pin!;
         const on = pin.getAttribute('aria-pressed') !== 'true';
         pick(on ? place : null);
-        playSound(on ? 'click1_low' : 'click2_low');
+        playSound(on ? 'click1' : 'click2');
         if (!on) return;
         if (wide.matches) {
           const here = entries.filter((entry) => entry.dataset.place === place);
@@ -68,7 +68,7 @@ export function initQuestLog() {
       if (link) {
         const entry = entries.find((el) => el.dataset.entry === link.dataset.goto)!;
         pick(entry.dataset.place!);
-        playSound('click1_low');
+        playSound('click1');
         goTo(entry);
         return;
       }
@@ -76,7 +76,7 @@ export function initQuestLog() {
       const place = target.closest<HTMLElement>('[data-show-place]')?.dataset.showPlace;
       if (place) {
         pick(place);
-        playSound('click1_low');
+        playSound('click1');
         if (!wide.matches) select('map');
         show(map);
         return;
@@ -85,7 +85,7 @@ export function initQuestLog() {
       const tab = target.closest<HTMLElement>('[data-tab]');
       if (tab) {
         select(tab.dataset.tab!);
-        playSound('click1_low');
+        playSound('click1');
         return;
       }
 
@@ -95,7 +95,7 @@ export function initQuestLog() {
       if (entry && wide.matches && !target.closest('a') && getSelection()?.isCollapsed) {
         const on = !entry.classList.contains('picked');
         pick(on ? entry.dataset.place! : null);
-        playSound(on ? 'click1_low' : 'click2_low');
+        playSound(on ? 'click1' : 'click2');
       }
     });
 

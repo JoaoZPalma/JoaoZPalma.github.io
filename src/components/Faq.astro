@@ -11,22 +11,22 @@ import faqs from '../data/faq.json';
         <button
           data-faq
           class="cursor-pointer border-6 border-secondary bg-darker_primary hover:bg-lighter_button transition-colors w-full text-left text-darker_secondary text-3xl flex flex-col items-start p-4"
-          style="font-family: AtlantisText; font-weight: 700;"
+          style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;"
           aria-expanded="false"
         >
           <span class="flex w-full justify-between items-center">
             <span>{faq.question}</span>
             <span data-faq-arrow class="ml-2 text-2xl">▼</span>
           </span>
-          <div data-faq-answer class="hidden mt-4 w-full text-darker_secondary text-2xl" style="font-family: AtlantisText; font-weight: 400;" set:html={faq.answer} />
+          <div data-faq-answer class="hidden mt-4 w-full text-darker_secondary text-2xl" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;" set:html={faq.answer} />
         </button>
       ))}
     </div>
-    <div class="mt-10 text-darker_secondary text-2xl text-center" style="font-family: AtlantisText; font-weight: 400;">
+    <div class="mt-10 text-darker_secondary text-2xl text-center" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
       Didn’t find your question? <a href="mailto:mail@joaopalma.dev" class="link">Send me an email!</a>
     </div>
     <!-- Required by the recording's licence -->
-    <p class="mt-6 max-w-2xl px-2 text-darker_secondary text-xl text-center" style="font-family: AtlantisText; font-weight: 400;">
+    <p class="mt-6 max-w-2xl px-2 text-darker_secondary text-xl text-center" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
       Opening music: a short cut, with added echo, of <a href="https://commons.wikimedia.org/wiki/File:Handel_-_messiah_-_44_hallelujah.ogg" target="_blank" rel="noopener noreferrer" class="link">Handel’s “Hallelujah” by the MIT Concert Choir</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer" class="link">CC BY-SA 2.0</a>
     </p>
   </section>

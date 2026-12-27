@@ -90,6 +90,10 @@ scripts/make-paladin.py  Draws the armoured portrait and the helmet.
 scripts/make-map.py      Draws the quest map and its pins.
 scripts/make-sounds.py   Synthesises the helmet, dice and beak sounds.
 scripts/make-icons.py    Draws the button and tab icons.
+scripts/make-social.py   Draws the LinkedIn and GitHub icons.
+scripts/level-sounds.py  Sets the loudness of every sound file. Run it after
+                         make-sounds.py or after adding a sound.
+scripts/fonts/           The original .ttf fonts (the site serves .woff2).
 public/                  Static assets served at / (images, sounds/, fonts/)
 .github/workflows/deploy.yml  Push to main -> build -> GitHub Pages
 ```
@@ -182,6 +186,13 @@ public/                  Static assets served at / (images, sounds/, fonts/)
 - **Title shadows**: hard pixel offsets only (`text-shadow: NpxNpx 0 var(--color-…)`,
   no blur), 4px main title / 3px subtitles / 2px small headings. Only on
   backgrounds lighter than the text (skip the darker_primary header bars).
+- **Search engines and AI tools**: `src/data/person.ts` holds the plain facts,
+  used by the title, description and JSON-LD in `Layout.astro` and by
+  `/llms.txt`. `/sitemap.xml` is built too; `public/robots.txt` points to it.
+  Only the page title is an `<h1>`.
+- **No layout shift**: inline styles name `AtlantisText, AtlantisFallback`. The
+  second is a system font sized like the first (`global.css`), so late fonts
+  move nothing. Keep both names, and give images a size.
 - Fonts self-hosted in `public/fonts/`, preloaded in `Layout.astro`,
   `font-display: swap`.
 

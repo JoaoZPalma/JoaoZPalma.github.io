@@ -34,11 +34,11 @@ const { id, title, pos = 'default', overflow = false, centered = false, wide = f
       aria-label={`${title} popup window`}
     >
       <div class="shrink-0 bg-darker_primary py-6 px-3 flex justify-between items-center border-b-6 border-darker_secondary border-dashed">
-        <h1 class="text-[min(2.25rem,8vw)] text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
+        <h2 class="text-[min(2.25rem,8vw)] text-darker_secondary" style="font-family: AtlantisText, AtlantisFallback; font-weight: 900;">{title}</h2>
         <button
           data-panel-close
           class="shrink-0 size-16 border-6 border-secondary bg-darker_primary text-darker_secondary text-4xl leading-none flex items-center justify-center cursor-pointer hover:bg-lighter_button transition-colors"
-          style="font-family: AtlantisText; font-weight: 900;"
+          style="font-family: AtlantisText, AtlantisFallback; font-weight: 900;"
           aria-label={`Close ${title}`}
         >
           <span class="close-glyph" aria-hidden="true">x</span>
@@ -78,11 +78,11 @@ const { id, title, pos = 'default', overflow = false, centered = false, wide = f
         ]}
       >
         <div class="shrink-0 bg-darker_primary p-6 flex justify-between items-center drag-handle cursor-move border-b-6 border-darker_secondary border-dashed">
-          <h1 class="text-[42px] text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
+          <h2 class="text-[42px] text-darker_secondary" style="font-family: AtlantisText, AtlantisFallback; font-weight: 900;">{title}</h2>
           <button
             data-panel-close
             class="shrink-0 size-[74px] mr-4 border-6 border-secondary bg-darker_primary text-darker_secondary text-[42px] leading-none flex items-center justify-center cursor-pointer hover:bg-lighter_button transition-colors"
-            style="font-family: AtlantisText; font-weight: 900;"
+            style="font-family: AtlantisText, AtlantisFallback; font-weight: 900;"
             aria-label={`Close ${title}`}
           >
             <span class="close-glyph" aria-hidden="true">x</span>

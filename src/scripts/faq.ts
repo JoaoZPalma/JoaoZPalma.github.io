@@ -16,7 +16,7 @@ export function initFaq() {
         const isOpening = btn.getAttribute('aria-expanded') !== 'true';
         buttons.forEach((other) => setOpen(other, false));
         if (isOpening) setOpen(btn, true);
-        playSound(isOpening ? 'click1_low' : 'click2_low');
+        playSound(isOpening ? 'click1' : 'click2');
       });
     });
   });
