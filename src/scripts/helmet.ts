@@ -25,7 +25,7 @@ export function initHelmets() {
     };
 
     const settle = (on: boolean) => {
-      if (on !== worn || drag?.loose) playSound(on ? 'helmet_on' : drag?.loose ? 'helmet_drop' : 'helmet_off');
+      if (on !== worn || drag?.loose) playSound(on ? 'helmet_on' : 'helmet_drop');
       worn = on;
       helmet.classList.toggle('off', !on);
       helmet.classList.remove('dragging', 'empty');
@@ -57,7 +57,7 @@ export function initHelmets() {
           return move(dx * 0.08, Math.min(0, dy * 0.4));
         }
         drag.loose = true;
-        playSound('helmet_off');
+        playSound('click1_low');
       }
       helmet.classList.add('dragging');
       const x = drag.from.x + dx;

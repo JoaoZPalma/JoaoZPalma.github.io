@@ -88,7 +88,7 @@ scripts/make-sprites.py  Draws the sprite sheets (grimoire, lantern, speaker,
                          d20) into public/. Rerun after editing it.
 scripts/make-paladin.py  Draws the armoured portrait and the helmet.
 scripts/make-map.py      Draws the quest map and its pins.
-scripts/make-sounds.py   Synthesises the helmet's metal sounds.
+scripts/make-sounds.py   Synthesises the helmet and dice sounds.
 public/                  Static assets served at / (images, sounds/, fonts/)
 .github/workflows/deploy.yml  Push to main -> build -> GitHub Pages
 ```

@@ -1,41 +1,26 @@
 #!/usr/bin/env python3
-"""Synthesises the helmet's metal sounds into public/sounds/.
+"""Synthesises the helmet and dice sounds into public/sounds/.
 
 Run from the repo root:  python3 scripts/make-sounds.py   (needs numpy)
-Struck metal = a handful of clashing (inharmonic) tones that die away at
-different speeds, plus a burst of noise for the hit itself.
+Everything struck is a set of tones ("modes") that die away at different
+speeds, plus a burst of noise for the hit itself.
 """
 import wave
 import numpy as np
 
 RATE = 44100
-rng = np.random.default_rng(7)
-PARTIALS = [(1, 1, 1), (1.52, .8, .8), (2.31, .7, .62), (3.17, .55, .45), (4.43, .4, .32), (5.89, .28, .2), (7.61, .18, .13)]
+rng = np.random.default_rng(11)
+seconds = lambda length: np.arange(int(length * RATE)) / RATE
 
 
-def clank(length, pitch, ring, hit=.5):
-    t = np.arange(int(length * RATE)) / RATE
-    out = sum(a * np.sin(2 * np.pi * pitch * r * t + i) * np.exp(-t / (ring * d)) for i, (r, a, d) in enumerate(PARTIALS))
-    out += hit * 3 * np.diff(rng.standard_normal(t.size + 1)) * np.exp(-t / .006)
-    return out * np.minimum(1, t / .001)
-
-
-def scrape(length):
-    """Steel sliding on steel: bright noise that swells, with a rising whine."""
-    t = np.arange(int(length * RATE)) / RATE
-    noise = np.diff(rng.standard_normal(t.size + 1)) * (1 + .5 * np.sin(2 * np.pi * 70 * t))
-    whine = np.sin(2 * np.pi * (1500 * t + 1800 * t * t / length))
-    return (noise + .35 * whine) * np.sin(np.pi * t / length) ** 1.5
-
-
-def mix(length, *parts):
+def mix(length, *parts, peak=.85):
     out = np.zeros(int(length * RATE))
     for at, gain, sound in parts:
         i = int(at * RATE)
         n = min(sound.size, out.size - i)
         out[i:i + n] += gain * sound[:n]
-    out *= np.minimum(1, (out.size - np.arange(out.size)) / (.03 * RATE))  # no click at the end
-    return out / abs(out).max() * .8
+    out *= np.minimum(1, (out.size - np.arange(out.size)) / (.08 * RATE))  # no click at the end
+    return out / abs(out).max() * peak
 
 
 def save(name, sound):
@@ -44,6 +29,68 @@ def save(name, sound):
         f.writeframes((sound * 32767).astype('<i2').tobytes())
 
 
-save('helmet_off', mix(.7, (0, .5, scrape(.2)), (.15, .6, clank(.55, 940, .16, .2))))
-save('helmet_on', mix(.6, (0, .3, scrape(.08)), (.06, 1, clank(.5, 520, .12)), (.12, .4, clank(.4, 610, .07))))
-save('helmet_drop', mix(.8, (0, 1, clank(.7, 430, .15)), (.13, .45, clank(.5, 560, .1)), (.21, .2, clank(.4, 640, .07))))
+# --- A steel pipe hitting concrete. A free pipe rings at 1 : 2.76 : 5.40 : 8.93
+# and so on; it is never quite round, so every mode is a pair that beats. ---
+PIPE = [(1, .55, 1.0), (2.757, 1, .85), (5.404, .8, .6), (8.933, .5, .38), (13.34, .3, .22), (18.64, .15, .12)]
+
+
+def pipe(length, pitch, ring, bright=1.0):
+    t = seconds(length)
+    out = np.zeros(t.size)
+    for i, (ratio, gain, decay) in enumerate(PIPE):
+        gain *= bright ** i * rng.uniform(.7, 1.2)  # each bounce strikes another spot
+        for split in (1, 1.006):
+            out += gain / 2 * np.sin(2 * np.pi * pitch * ratio * split * t + rng.uniform(0, 6)) * np.exp(-t / (ring * decay))
+    out += .9 * bright * rng.standard_normal(t.size) * np.exp(-t / .004)  # the smack
+    out += .8 * np.sin(2 * np.pi * 95 * t) * np.exp(-t / .03)  # the floor
+    return out * np.minimum(1, t / .0005)
+
+
+def hall(sound, length, wet):
+    """An empty warehouse: smeared copies of the sound fading into the distance."""
+    t = seconds(length)
+    echo = rng.standard_normal(t.size) * np.exp(-t / (length / 5)) * np.minimum(1, t / .01)
+    n = sound.size
+    size = n + t.size
+    tail = np.fft.irfft(np.fft.rfft(sound, size) * np.fft.rfft(echo, size), size)[:n]
+    return sound + wet * tail / abs(tail).max() * abs(sound).max()
+
+
+drop = mix(2.4, (0, 1, pipe(2.3, 330, .5)), (.27, .6, pipe(2, 333, .42, .95)), (.46, .42, pipe(1.8, 329, .36, .9)), (.59, .28, pipe(1.6, 332, .3, .9)),
+           (.68, .18, pipe(1.5, 331, .26, .85)), (.745, .12, pipe(1.4, 330, .24, .85)), (.79, .08, pipe(1.3, 332, .2, .8)))
+save('helmet_drop', mix(2.4, (0, 1, hall(drop, 1.2, .3))))
+# muffled by a head: same steel, hardly any ring
+save('helmet_on', mix(.45, (0, 1, pipe(.4, 300, .06, .6)), (.07, .45, pipe(.35, 340, .045, .55))))
+
+
+# --- A die on a wooden table: hard little clacks, each on another corner. ---
+def clack(pitch, force):
+    t = seconds(.12)
+    out = sum(g * np.sin(2 * np.pi * pitch * r * t) * np.exp(-t / d) for r, g, d in ((1, 1, .006), (1.61, .6, .004), (2.43, .35, .003)))
+    out += .35 * rng.standard_normal(t.size) * np.exp(-t / .0015)
+    out += .9 * force * np.sin(2 * np.pi * rng.uniform(190, 240) * t) * np.exp(-t / .018)  # the table
+    return out * np.minimum(1, t / .0003)
+
+
+bounces, at, gap, force = [], 0, .17, 1
+while at < .82:
+    bounces.append((at, force, clack(rng.uniform(1500, 2300), force)))
+    if force > .5:  # it tumbles, so a second corner lands right after
+        bounces.append((at + rng.uniform(.025, .045), force * .5, clack(rng.uniform(1900, 2700), force * .5)))
+    at, gap, force = at + gap, gap * .8, force * .8
+save('dice_roll', mix(.95, *bounces))
+
+
+# --- Natural 20: an old console's "item found" jingle, ending on a held chord. ---
+def note(pitch, length, soft=1.0):
+    t = seconds(length)
+    wobble = 2 * np.pi * pitch * t + .12 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / .3)
+    tone = sum(np.sin(k * wobble) / k ** (1.4 * soft) for k in (1, 3, 5, 7))  # a rounded square wave
+    return tone * np.minimum(1, t / .004) * np.exp(-t / (length * .45))
+
+
+C5, E5, G5, C6, E6, G6, C7 = 523.25, 659.26, 783.99, 1046.5, 1318.5, 1568, 2093
+tune = [(i * .075, .6, note(p, .16)) for i, p in enumerate((G5 / 2 * 1.0, C5, E5, G5))]
+chord = [(.32, g, note(p, 1.2, 1.4)) for p, g in ((C5, .4), (E5, .35), (G5, .4), (C6, .7))]
+sparkle = [(.42 + i * .07, .16, note(p, .35, 2)) for i, p in enumerate((E6, G6, C7, G6, C7))]
+save('dice_crit', mix(1.5, *tune, *chord, *sparkle, peak=.7))

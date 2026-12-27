@@ -3,7 +3,7 @@
 export type SoundName =
   | 'click1' | 'click1_low' | 'click2_low' | 'click2'
   | 'bird' | 'chest_open' | 'light_torch' | 'puff_torch'
-  | 'helmet_off' | 'helmet_on' | 'helmet_drop';
+  | 'helmet_on' | 'helmet_drop' | 'dice_roll' | 'dice_crit';
 
 const SOUNDS: Record<SoundName, { src: string; volume: number }> = {
   click1: { src: '/sounds/click1.mp3', volume: 0.6 },
@@ -15,9 +15,10 @@ const SOUNDS: Record<SoundName, { src: string; volume: number }> = {
   light_torch: { src: '/sounds/light_torch.wav', volume: 0.8 },
   puff_torch: { src: '/sounds/puff_torch.wav', volume: 0.8 },
   // drawn by scripts/make-sounds.py
-  helmet_off: { src: '/sounds/helmet_off.wav', volume: 0.35 },
   helmet_on: { src: '/sounds/helmet_on.wav', volume: 0.4 },
-  helmet_drop: { src: '/sounds/helmet_drop.wav', volume: 0.4 },
+  helmet_drop: { src: '/sounds/helmet_drop.wav', volume: 0.45 },
+  dice_roll: { src: '/sounds/dice_roll.wav', volume: 0.5 },
+  dice_crit: { src: '/sounds/dice_crit.wav', volume: 0.4 },
 };
 
 const STORAGE_KEY = 'sound-enabled';

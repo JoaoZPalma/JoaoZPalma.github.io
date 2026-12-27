@@ -228,19 +228,12 @@ import stats from '../data/stats.json';
                           aria-describedby={`${stat.name.toLowerCase()}-description`}
                         >
                           {stat.name} - {stat.value}
-                          <span
-                            id={`${stat.name.toLowerCase()}-description`}
-                            class="pointer-events-none invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus:visible group-focus:opacity-100 group-focus:translate-y-0 transition-all duration-200 ease-out absolute bottom-full left-0 w-32 md:w-48 text-center transform mb-2
-                                bg-darker_primary border-4 border-secondary p-1 text-xl"
-                            role="tooltip"
-                          >
-                            {stat.description}
-                            <span class="block text-lg italic leading-tight" style="font-weight: 400;">(click to roll)</span>
-                          </span>
+                          <span id={`${stat.name.toLowerCase()}-description`} class="hidden">{stat.description}</span>
                         </button>
                       </li>
                     ))}
                   </ul>
+                  <p class="ml-4 text-xl leading-none italic" style="font-weight: 400;">(click a stat to roll for it)</p>
                 </section>
               </div>
 

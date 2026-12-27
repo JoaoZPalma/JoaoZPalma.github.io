@@ -66,7 +66,7 @@ export function rollStat(name: string) {
   const outcome = outcomeOf(die, mod);
 
   get('title').textContent = `${stat.name} check`;
-  get('about').textContent = stat.description; // phones only; desktop has the tooltip
+  get('about').textContent = stat.description;
   get('number').textContent = '';
   get('sum').textContent = 'Rolling...';
   get('line').textContent = '';
@@ -87,14 +87,14 @@ export function rollStat(name: string) {
     get('sum').textContent = `${die} ${signed(mod)} = ${total}`;
     get('verdict').textContent = { crit: 'Critical success!', fumble: 'Critical failure!', pass: 'Success', fail: 'Failure' }[outcome];
     get('line').textContent = stat.rolls[outcome];
-    playSound(outcome === 'crit' ? 'light_torch' : outcome === 'fumble' ? 'puff_torch' : 'click2');
+    playSound(outcome === 'crit' ? 'dice_crit' : outcome === 'fumble' ? 'puff_torch' : 'click2');
     later(hideRoll, SHOWN);
   };
 
   get('verdict').textContent = '';
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
   sprite.classList.add('rolling');
-  [0, 130, 290, 480, 700].forEach((t) => later(() => playSound('click1_low'), t)); // clatter, slowing down
+  playSound('dice_roll'); // lasts as long as the tumble
   later(reveal, TUMBLE);
 }
 
