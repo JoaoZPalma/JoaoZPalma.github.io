@@ -81,25 +81,8 @@ for m in [(68, 49, 5), (75, 46, 7), (81, 50, 4), (70, 17, 4), (76, 21, 5), (56, 
 for t in [(53, 44), (57, 47), (52, 50), (64, 98), (70, 102), (60, 105), (74, 94), (66, 108), (80, 29), (64, 30), (68, 84), (57, 95)]:
     tree(*t)
 
-# compass rose, a little ship and something with too many humps
 cx, cy = 15, 20
-for r in range(9):
-    w = max(0, 2 - r // 3)
-    for k in range(-w, w + 1):
-        for x, y in ((cx + k, cy - r), (cx + k, cy + r), (cx - r, cy + k), (cx + r, cy + k)):
-            d.point((x, y), GOLD_L if k < 0 else GOLD_D if k > 0 else INK if r > 6 else GOLD)
 d.line((cx - 2, cy - 15, cx - 2, cy - 11), fill=INK), d.line((cx + 2, cy - 15, cx + 2, cy - 11), fill=INK), d.line((cx - 1, cy - 14, cx + 1, cy - 12), fill=INK)
-d.rectangle((14, 92, 24, 93), fill=INK), d.rectangle((15, 94, 23, 94), fill=INK), d.line((19, 81, 19, 91), fill=INK)
-for r in range(8):
-    d.line((20, 83 + r, 20 + round(4 * math.sin((r + 1) / 9 * math.pi)), 83 + r), fill='#f4efe2' if r != 3 else RED)
-    d.line((18 - r // 3, 83 + r, 18, 83 + r), fill='#d9d2c3')
-for i, (hx, r) in enumerate(((14, 4), (24, 3), (32, 2))):
-    d.pieslice((hx - r - 1, 116 - r - 1, hx + r + 1, 116 + r + 1), 180, 360, fill=SNAKE_D)
-    d.pieslice((hx - r, 116 - r, hx + r, 116 + r), 180, 360, fill=SNAKE)
-    if r > 2:
-        d.pieslice((hx - r + 2, 119 - r, hx + r - 2, 113 + r), 180, 360, fill=SEA)
-d.rectangle((4, 106, 8, 116), fill=SNAKE_D), d.rectangle((0, 105, 8, 109), fill=SNAKE_D)
-d.rectangle((5, 107, 7, 116), fill=SNAKE), d.rectangle((1, 106, 7, 108), fill=SNAKE), d.point((3, 106), GOLD_L), d.point((1, 108), RED)
 d.line((0, 117, 37, 117), fill=SEA_L)
 
 # the road so far, in the order of places.json
@@ -113,6 +96,44 @@ for a, b in zip(places, places[1:]):
         if i % 5 < 3:
             d.point((round(ax + (bx - ax) * t + bend * math.sin(math.pi * t)), round(ay + (by - ay) * t)), RED)
 img.save('public/quest-map.webp', lossless=True)
+
+# --- Secrets: things that move, so each is its own picture. Boxes (x, y, w, h)
+# are shared with the page through src/data/secrets.json. ---
+BOX = {s['id']: s['box'] for s in json.load(open('src/data/secrets.json'))}
+layers = {}
+
+
+def layer(name):
+    """A see-through sheet in map coordinates, cut to the secret's box later."""
+    layers[name] = Image.new('RGBA', (W, H))
+    return ImageDraw.Draw(layers[name])
+
+
+d = layer('compass')
+for r in range(9):
+    w = max(0, 2 - r // 3)
+    for k in range(-w, w + 1):
+        for x, y in ((cx + k, cy - r), (cx + k, cy + r), (cx - r, cy + k), (cx + r, cy + k)):
+            d.point((x, y), GOLD_L if k < 0 else GOLD_D if k > 0 else INK if r > 6 else GOLD)
+
+d = layer('ship')
+d.rectangle((14, 92, 24, 93), fill=INK), d.rectangle((15, 94, 23, 94), fill=INK), d.line((19, 81, 19, 91), fill=INK)
+for r in range(8):
+    d.line((20, 83 + r, 20 + round(4 * math.sin((r + 1) / 9 * math.pi)), 83 + r), fill='#f4efe2' if r != 3 else RED)
+    d.line((18 - r // 3, 83 + r, 18, 83 + r), fill='#d9d2c3')
+
+d = layer('serpent')
+for hx, r in ((14, 4), (24, 3), (32, 2)):
+    d.pieslice((hx - r - 1, 116 - r - 1, hx + r + 1, 116 + r + 1), 180, 360, fill=SNAKE_D)
+    d.pieslice((hx - r, 116 - r, hx + r, 116 + r), 180, 360, fill=SNAKE)
+    if r > 2:
+        d.pieslice((hx - r + 2, 119 - r, hx + r - 2, 113 + r), 180, 360, fill=SEA)
+d.rectangle((4, 106, 8, 116), fill=SNAKE_D), d.rectangle((0, 105, 8, 109), fill=SNAKE_D)
+d.rectangle((5, 107, 7, 116), fill=SNAKE), d.rectangle((1, 106, 7, 108), fill=SNAKE), d.point((3, 106), GOLD_L), d.point((1, 108), RED)
+
+for name, im in layers.items():
+    x, y, w, h = BOX[name]
+    im.crop((x, y, x + w, y + h)).save(f'public/secret-{name}.webp', lossless=True)
 
 # --- Pins: 16x16 landmarks, one per place, side by side in places.json order ---
 KEY = {'#': LINE, 's': '#929ba4', 'S': '#707985', 'l': '#c9cfd0', 'r': '#c54a3b', 'R': '#952c2b', 'g': GOLD, 'G': GOLD_L, 'b': '#8a5a34', 'B': '#5e3b20',
@@ -170,16 +191,109 @@ PINS = {
 #wkkkw#oyGyo#wW#
 ################''',
 }
-sheet = Image.new('RGBA', (16 * len(places), 16))
-for i, p in enumerate(places):
-    for y, row in enumerate(PINS[p['id']].strip('\n').split('\n')):
-        for x, c in enumerate(row):
-            if c != '.':
-                sheet.putpixel((i * 16 + x, y), tuple(bytes.fromhex(KEY[c][1:])) + (255,))
+
+
+def sprites(*frames):
+    """Text drawings to one sheet, side by side."""
+    rows = [f.strip('\n').split('\n') for f in frames]
+    w, h = max(len(r) for f in rows for r in f), len(rows[0])
+    sheet = Image.new('RGBA', (w * len(rows), h))
+    for i, frame in enumerate(rows):
+        for y, row in enumerate(frame):
+            for x, c in enumerate(row):
+                if c != '.':
+                    sheet.putpixel((i * w + x, y), tuple(bytes.fromhex(KEY[c][1:])) + (255,))
+    return sheet
+
+
+sheet = sprites(*(PINS[p['id']] for p in places))
 sheet.save('public/quest-pins.webp', lossless=True)
+
+DRAGON = '''
+............##..........
+...........#rR#.........
+...........#rrR#........
+............#rrR#.......
+..##........#rrrR#......
+.#rr#......#rrrrR#......
+#rGrr##.####rrrrR#....#.
+#rrrrrr#rrrrrrrrrR#..#R#
+.##ggrrrrrrrrrrrrrR##rR#
+...##rrgggggrrrRRRRrrR#.
+.....##########RR####...
+.......#R#..#R#.........
+........#....#..........
+........................''', '''
+........................
+........................
+........................
+........................
+..##....................
+.#rr#...................
+#rGrr##.#########.....#.
+#rrrrrr#rrrrrrrrrR#..#R#
+.##ggrrrrrrrrrrrrrR##rR#
+...##rrgggg#rrrrR#Rrr R#
+.....#######rrrR#####...
+.......#R#.#rrR#........
+........#..#rR#.........
+............##..........'''.replace(' ', 'r')
+sprites(*DRAGON).save('public/secret-dragon.webp', lossless=True)
+
+# the mountain's other half, and the X with what's under it
+sprites('''
+...................
+...................
+...................
+.........#.........
+.......##G##.......
+.....##yGGyy##.....
+...##yyyyyyyyy##...
+..#GGGGGGGGGGGGG#..
+..#ygyyyggyyyyyg#..
+..#yyyygggyygyyg#..
+..#yygyyggyyyyyg#..
+..###############..
+...................''').save('public/secret-mountain.webp', lossless=True)
+sprites('''
+................
+................
+...RR......RR...
+...rRR....RRr...
+....rRR..RRr....
+.....rRRRRr.....
+......rRRr......
+.....RRrrRR.....
+....RRr..rRR....
+...RRr....rRR...
+...Rr......rR...
+................
+................
+................''', '''
+................
+...G............
+.......G....G...
+....##########..
+...#bbbbbbbbbb#.
+...#bBBBBBBBBb#.
+...############.
+...#GyGGyGyGGG#.
+..##yGgGyGGgyG##
+..#b##########b#
+..#bbbb#gg#bbbb#
+..#bBBB#gg#BBBb#
+..#BBBBB##BBBBB#
+..##############''').save('public/secret-treasure.webp', lossless=True)
 
 if len(sys.argv) > 1:
     out = img.convert('RGBA')
     for i, p in enumerate(places):
         out.alpha_composite(sheet.crop((i * 16, 0, i * 16 + 16, 16)), (p['x'] - 8, p['y'] - 8))
+    for name, im in layers.items():
+        out.alpha_composite(im)
+    out.alpha_composite(Image.open('public/secret-mountain.webp'), tuple(BOX['mountain'][:2]))
+    out.alpha_composite(Image.open('public/secret-treasure.webp').crop((0, 0, 16, 14)), (12, 126))
+    out.alpha_composite(Image.open('public/secret-treasure.webp').crop((16, 0, 32, 14)), (30, 134))
+    out.alpha_composite(Image.open('public/secret-dragon.webp').crop((0, 0, 24, 14)), (86, 80))
+    out.alpha_composite(Image.open('public/secret-dragon.webp').crop((24, 0, 48, 14)), (86, 100))
     out.resize((W * 6, H * 6), Image.NEAREST).save(sys.argv[1])

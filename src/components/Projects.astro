@@ -6,6 +6,7 @@
 //   projects   — project cards     (src/data/projects.json)
 //   map        — where it happened: places.json, joined to the lists above by
 //                their `place` id. Art comes from scripts/make-map.py.
+//                Easter eggs: secrets.json and scripts/secrets.ts.
 // Tab switching lives in scripts/questlog.ts. Experience/education/certs
 // show images from public/ (experience takes 1 or a 2x2 of 4); descriptions
 // are HTML strings rendered with set:html.
@@ -14,6 +15,7 @@ import experience from '../data/experience.json';
 import education from '../data/education.json';
 import certs from '../data/certs.json';
 import places from '../data/places.json';
+import secrets from '../data/secrets.json';
 
 const tabs = [
   { id: 'experience', label: 'EXPERIENCE' },
@@ -57,7 +59,7 @@ const stops = places.map((place) => ({
     ))}
   </div>
 
-  <section data-tab-scroll class="flex-1 overflow-y-auto pb-32 px-2 flex flex-col items-center">
+  <section data-tab-scroll class="flex-1 min-h-0 overflow-y-auto pb-3 px-2 flex flex-col items-center">
     <!-- EXPERIENCE -->
     <div data-tab-panel="experience" class="w-full max-w-2xl">
       <ul class="flex flex-col gap-6 mt-4">
@@ -203,7 +205,23 @@ const stops = places.map((place) => ({
     <!-- MAP -->
     <div data-tab-panel="map" class="hidden w-full max-w-2xl text-darker_secondary">
       <div class="mt-4 flex flex-col md:flex-row items-center md:items-start gap-6">
-        <div class="quest-map">
+        <div data-secrets class="shrink-0 w-full md:w-[344px]">
+        <div class="quest-map mx-auto">
+          {secrets.map(({ id, label, box: [x, y, w, h], sound, text }) => (
+            <button
+              type="button"
+              data-secret={id}
+              data-sound={sound}
+              data-text={text}
+              class="secret"
+              style={`left: ${(x / MAP.w) * 100}%; top: ${(y / MAP.h) * 100}%; width: ${(w / MAP.w) * 100}%; height: ${(h / MAP.h) * 100}%;`}
+              aria-label={label}
+              hidden={id === 'treasure'}
+            >
+              {id === 'dragon' && <span class="secret-hint" aria-hidden="true">Here be dragons</span>}
+              <span class="secret-art" style={`background-image: url('/secret-${id}.webp');`} aria-hidden="true"></span>
+            </button>
+          ))}
           {stops.map((stop, i) => (
             <button
               type="button"
@@ -218,7 +236,12 @@ const stops = places.map((place) => ({
             </button>
           ))}
         </div>
-        <ol class="flex-1 min-w-0 w-full flex flex-col gap-4">
+          <div class="text-lg leading-snug text-center mt-3" style="font-family: AtlantisText; font-weight: 400;" aria-live="polite">
+            <p data-secret-text class="italic">(not to scale, the cartographer is a web developer)</p>
+            <p data-secret-count class="mt-1">Secrets found: 0/{secrets.length - 1}</p>
+          </div>
+        </div>
+        <ol class="flex-1 min-w-0 w-full flex flex-col gap-1">
           {stops.map((stop, i) => (
             <li data-stop={stop.id} class="quest-stop">
               <h3 class="text-2xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
@@ -240,9 +263,6 @@ const stops = places.map((place) => ({
           ))}
         </ol>
       </div>
-      <p class="text-lg italic text-center mt-4" style="font-family: AtlantisText; font-weight: 400;">
-        (not to scale, the cartographer is a web developer)
-      </p>
     </div>
   </section>
 </div>

@@ -23,7 +23,7 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
       class:list={[
         'popUp fixed inset-0 w-full h-full bg-primary z-55',
         overflow ? 'overflow-visible' : 'overflow-hidden',
-        centered && 'flex flex-col',
+        !overflow && 'flex flex-col',
       ]}
       style="touch-action: none;"
       role="dialog"
@@ -31,7 +31,7 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
       tabindex="-1"
       aria-label={`${title} popup window`}
     >
-      <div class="bg-darker_primary py-6 px-3 flex justify-between items-center border-b-6 border-darker_secondary border-dashed">
+      <div class="shrink-0 bg-darker_primary py-6 px-3 flex justify-between items-center border-b-6 border-darker_secondary border-dashed">
         <h1 class="text-[min(2.25rem,8vw)] text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
         <button
           data-panel-close
@@ -46,8 +46,12 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
         <div class="flex-1 min-h-0 flex flex-col overflow-y-auto">
           <slot />
         </div>
-      ) : (
+      ) : overflow ? (
         <slot />
+      ) : (
+        <div class="flex-1 min-h-0">
+          <slot />
+        </div>
       )}
     </div>
   </div>
@@ -67,10 +71,10 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
         data-anim
         class:list={[
           'popUp border-16 border-darker_secondary bg-primary aspect-square max-w-[100vw] md:w-[800px] md:h-[800px]',
-          overflow ? 'overflow-visible' : 'overflow-hidden',
+          overflow ? 'overflow-visible' : 'overflow-hidden flex flex-col',
         ]}
       >
-        <div class="bg-darker_primary p-6 flex justify-between items-center drag-handle cursor-move border-b-6 border-darker_secondary border-dashed">
+        <div class="shrink-0 bg-darker_primary p-6 flex justify-between items-center drag-handle cursor-move border-b-6 border-darker_secondary border-dashed">
           <h1 class="text-[42px] text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
           <button
             data-panel-close
@@ -81,7 +85,13 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
             <span class="close-glyph" aria-hidden="true">x</span>
           </button>
         </div>
-        <slot />
+        {overflow ? (
+          <slot />
+        ) : (
+          <div class="flex-1 min-h-0">
+            <slot />
+          </div>
+        )}
       </div>
     </div>
   </div>

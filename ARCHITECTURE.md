@@ -131,6 +131,10 @@ public/                  Static assets served at / (images, sounds/, fonts/)
 - **Quest map** (Projects.astro, MAP tab): `places.json` holds the stops, oldest
   first. Experience, education and projects join them with a `place` id. For a
   new stop, add a 16x16 pin to `PINS` in `scripts/make-map.py` and re-run it.
+  Easter eggs are in `secrets.json` (box = x, y, w, h on the map grid), their
+  scenes in global.css (`.secret`), their logic in `secrets.ts`.
+- **Windows** (`Panel.astro`): a column, so content fills what the header leaves.
+  Use `h-full` inside; no extra bottom padding to dodge clipping.
 - **Vim keys** (`vim.ts`): h/j/k/l move focus to the nearest control in the top
   window or page, else scroll; `:` opens `VimBar`. `:set novim` is remembered
   in localStorage `vim-keys`. New ex commands go in `run()`.
