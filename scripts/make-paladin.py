@@ -4,7 +4,7 @@
 Run from the repo root:  python3 scripts/make-paladin.py   (needs Pillow)
 joao.webp is a 48x48 drawing blown up to 1024px. The armour is drawn on that
 grid and laid over the original, so the face is untouched (paladin.webp). helmet.webp holds two 48x62 frames on the same
-grid, PLUME rows taller: worn (see-through opening) and empty (dark inside).
+grid, PLUME rows taller: worn (face showing in the opening) and empty (dark inside).
 """
 from PIL import Image
 
@@ -85,7 +85,7 @@ portrait.convert('RGB').save(PUB + 'paladin.webp', quality=88, method=6)
 
 
 # --- Helmets. Each design is a class of small rules on the portrait's grid:
-# shell (solid), opening (see-through while worn), detail (colour or None for
+# shell (solid), opening (shows the face while worn), detail (colour or None for
 # plain steel) and crest (drawn behind the shell). CHOSEN goes on the site. ---
 PLUME_ROWS = {-12: (15, 22), -11: (12, 25), -10: (10, 27), -9: (8, 28), -8: (7, 28), -7: (6, 28), -6: (5, 28), -5: (5, 27),
               -4: (4, 27), -3: (4, 26), -2: (4, 26), -1: (3, 25), 0: (3, 14), 1: (3, 12), 2: (4, 11), 3: (4, 9), 4: (5, 9), 5: (6, 8)}
@@ -132,24 +132,24 @@ class Barbute:
 class GreatHelm:
     """The crusader's bucket: flat top, narrow slits, a gold cross on the face."""
     def shell(self, x, y):
-        return 0 <= y <= 35 and off_axis(x) <= (11.5 if y == 0 else 12.5 if y < 3 else 13.5 if y < 27 else 13.5 - (y - 26) * .25)
+        return 1 <= y <= 36 and off_axis(x) <= (11.5 if y == 1 else 12.5 if y < 4 else 13.5 if y < 28 else 13.5 - (y - 27) * .25)
 
     def opening(self, x, y):
-        return 18 <= y <= 20 and 1.5 < off_axis(x) <= 9.5
+        return 18 <= y <= 21 and 1.5 < off_axis(x) <= 9.5
 
     def detail(self, x, y):
         d = off_axis(x)
         if d < 1:
             return GOLD_L if x == 24 else GOLD
-        if d < 2 and not 16 <= y <= 22:
+        if d < 2 and not 16 <= y <= 23:
             return GOLD_D if x < 23 else GOLD
-        if y in (15, 16) or y == 22:
-            return GOLD_L if y == 15 and x > 23 else GOLD_D if y == 22 else GOLD
-        if y == 3:
+        if y in (15, 16) or y == 23:
+            return GOLD_L if y == 15 and x > 23 else GOLD_D if y == 23 else GOLD
+        if y == 4:
             return SHADOW
-        if y in (25, 28, 31) and d in (4.5, 7.5, 10.5):
+        if y in (26, 29, 32) and d in (4.5, 7.5, 10.5):
             return LINE  # breathing holes
-        return GOLD_D if y == 34 else None
+        return GOLD_D if y == 35 else None
 
     def crest(self, at):
         pass
@@ -251,16 +251,22 @@ DESIGNS = {c.__name__.lower(): c() for c in (Barbute, GreatHelm, Winged, Visored
 CHOSEN = 'greathelm'
 
 
+def face(x, y):
+    """The face behind the opening is painted on, so the eyes stay in the slits
+    while the helmet wiggles or lifts."""
+    return '#%02x%02x%02x' % src.getpixel((int((x + .5) * cell), int((y + .5) * cell)))[:3]
+
+
 def helmet(design, empty):
     im = Image.new('RGBA', (N, N + PLUME))
     at = lambda x, y, c: put(im, x, y + PLUME, c)
     design.crest(at)
-    for y in range(-PLUME, 36):
+    for y in range(-PLUME, 37):
         for x in range(N):
             if not design.shell(x, y):
                 continue
             if design.opening(x, y):
-                at(x, y, None if not empty else '#120f12' if y < 30 else SHADOW)
+                at(x, y, face(x, y) if not empty else '#120f12' if y < 30 else SHADOW)
                 continue
             near = [(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
             d = (x - 23.5) / 13.5

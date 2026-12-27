@@ -25,6 +25,7 @@
   },
   {
     "title": "LEI - UC4Me",
+    "place": "leiria",
     "description": "Computer vision on a <strong>Raspberry Pi</strong>, with <strong>vision-language models</strong> answering from a <strong>Flask</strong> core server.",
     "image": "/ollama.webp",
     "link": "#",
@@ -33,6 +34,7 @@
   },
   {
     "title": "LEI - Smart Package Monitor",
+    "place": "leiria",
     "description": "Explored <strong>Jakarta EE</strong> to design a clean <strong>REST API</strong>, structured data flow using <strong>DTOs</strong>, accompanied with <strong>Vue</strong>, and <strong>Docker</strong> for deployment and testing.",
     "image": "/ipleiria.ico",
     "link": "#",
@@ -41,6 +43,7 @@
   },
   {
     "title": "LEI - Website Cinemagic",
+    "place": "leiria",
     "description": "Worked with <strong>PHP</strong>, deepened my knowledge about <strong>MVC</strong> (Model/View/Controller). And learned <strong>Laravel</strong> and <strong>Blade Templates</strong>.",
     "image": "/ipleiria.ico",
     "link": "#",
@@ -49,6 +52,7 @@
   },
   {
     "title": "LEI - CNN Modelling",
+    "place": "leiria",
     "description": "Learned <strong>Fine tuning</strong>, <strong>Feature extraction</strong> and the difference between <strong>Models with and without data augmentation</strong>.",
     "image": "/ipleiria.ico",
     "link": "#",

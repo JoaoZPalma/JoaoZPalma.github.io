@@ -1,9 +1,11 @@
 ---
-// QUEST LOG panel. A tab bar switches between four sections:
+// QUEST LOG panel. A tab bar switches between five sections:
 //   experience — work history      (src/data/experience.json)
 //   education  — degree            (src/data/education.json)
 //   scrolls    — highlighted certs (src/data/certs.json)
 //   projects   — project cards     (src/data/projects.json)
+//   map        — where it happened: places.json, joined to the lists above by
+//                their `place` id. Art comes from scripts/make-map.py.
 // Tab switching lives in scripts/questlog.ts. Experience/education/certs
 // show images from public/ (experience takes 1 or a 2x2 of 4); descriptions
 // are HTML strings rendered with set:html.
@@ -11,22 +13,37 @@ import projects from '../data/projects.json';
 import experience from '../data/experience.json';
 import education from '../data/education.json';
 import certs from '../data/certs.json';
+import places from '../data/places.json';
 
 const tabs = [
   { id: 'experience', label: 'EXPERIENCE' },
   { id: 'scrolls', label: 'SCROLLS' },
   { id: 'projects', label: 'PROJECTS' },
+  { id: 'map', label: 'MAP' },
 ];
 
 // Newest first. Stable sort keeps the hand-tuned order within a given year.
 const sortedCerts = [...certs].sort((a, b) => Number(b.year) - Number(a.year));
 const featuredCerts = sortedCerts.filter((c) => c.featured);
 const otherCerts = sortedCerts.filter((c) => !c.featured);
+
+// Stops on the map, oldest first.
+const MAP = { w: 112, h: 150, pin: 16 };
+const stops = places.map((place) => ({
+  ...place,
+  left: `${((place.x - MAP.pin / 2) / MAP.w) * 100}%`,
+  top: `${((place.y - MAP.pin / 2) / MAP.h) * 100}%`,
+  quests: [
+    ...experience.filter((e) => e.place === place.id).map((e) => ({ title: e.role, org: e.org, meta: e.meta })),
+    ...education.filter((e) => e.place === place.id).map((e) => ({ title: e.degree, org: e.school, meta: e.period })),
+  ],
+  side: projects.filter((p) => 'place' in p && p.place === place.id).map((p) => p.title.replace('LEI - ', '')),
+}));
 ---
 
 <div class="questlog-root p-2 h-full flex flex-col">
   <!-- Tab bar -->
-  <div class="tab-bar mb-3 shrink-0" role="tablist" aria-label="Quest log sections">
+  <div class="tab-bar max-md:grid max-md:grid-cols-2 max-md:px-2 mb-3 shrink-0" role="tablist" aria-label="Quest log sections">
     {tabs.map((tab, i) => (
       <button
         type="button"
@@ -181,6 +198,51 @@ const otherCerts = sortedCerts.filter((c) => !c.featured);
           </>
         ))}
       </ul>
+    </div>
+
+    <!-- MAP -->
+    <div data-tab-panel="map" class="hidden w-full max-w-2xl text-darker_secondary">
+      <div class="mt-4 flex flex-col md:flex-row items-center md:items-start gap-6">
+        <div class="quest-map">
+          {stops.map((stop, i) => (
+            <button
+              type="button"
+              data-pin={stop.id}
+              class="quest-pin"
+              style={`left: ${stop.left}; top: ${stop.top}; --pin: ${i};`}
+              aria-label={`${stop.name}: show what I did there`}
+              aria-pressed="false"
+            >
+              <span class="quest-pin-art" aria-hidden="true"></span>
+              <span class:list={['quest-pin-label', stop.label]} aria-hidden="true">{stop.name}</span>
+            </button>
+          ))}
+        </div>
+        <ol class="flex-1 min-w-0 w-full flex flex-col gap-4">
+          {stops.map((stop, i) => (
+            <li data-stop={stop.id} class="quest-stop">
+              <h3 class="text-2xl leading-tight" style="font-family: AtlantisText; font-weight: 700;">
+                {i + 1}. {stop.name}
+              </h3>
+              <p class="text-lg italic" style="font-family: AtlantisText; font-weight: 400;">{stop.region}</p>
+              {stop.quests.map((quest) => (
+                <p class="text-xl leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;">
+                  <strong>{quest.title}</strong>, {quest.org}
+                  <span class="block text-lg italic">{quest.meta}</span>
+                </p>
+              ))}
+              {stop.side.length > 0 && (
+                <p class="text-lg leading-snug mt-1" style="font-family: AtlantisText; font-weight: 400;">
+                  Side quests: {stop.side.join(', ')}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="text-lg italic text-center mt-4" style="font-family: AtlantisText; font-weight: 400;">
+        (not to scale, the cartographer is a web developer)
+      </p>
     </div>
   </section>
 </div>

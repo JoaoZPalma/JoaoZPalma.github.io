@@ -87,6 +87,8 @@ src/
 scripts/make-sprites.py  Draws the sprite sheets (grimoire, lantern, speaker,
                          d20) into public/. Rerun after editing it.
 scripts/make-paladin.py  Draws the armoured portrait and the helmet.
+scripts/make-map.py      Draws the quest map and its pins.
+scripts/make-sounds.py   Synthesises the helmet's metal sounds.
 public/                  Static assets served at / (images, sounds/, fonts/)
 .github/workflows/deploy.yml  Push to main -> build -> GitHub Pages
 ```
@@ -126,6 +128,9 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   a button: drag it off or click it; `REST` is where it lands under the arm.
   The script holds five designs; `CHOSEN` picks one (then re-run `make-og.py`).
   The plumed ones need about 80px of room above the portrait on phones.
+- **Quest map** (Projects.astro, MAP tab): `places.json` holds the stops, oldest
+  first. Experience, education and projects join them with a `place` id. For a
+  new stop, add a 16x16 pin to `PINS` in `scripts/make-map.py` and re-run it.
 - **Vim keys** (`vim.ts`): h/j/k/l move focus to the nearest control in the top
   window or page, else scroll; `:` opens `VimBar`. `:set novim` is remembered
   in localStorage `vim-keys`. New ex commands go in `run()`.

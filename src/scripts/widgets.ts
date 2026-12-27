@@ -4,7 +4,7 @@ import { playSound, toggleSound, isSoundEnabled } from './sound';
 import { createRoseWindow } from './rosewindow';
 
 const THEME_KEY = 'theme';
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initThemeToggles() {
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
@@ -156,12 +156,14 @@ export function initChests() {
     let soundTimer: number | null = null;
     let hoverStart: number | null = null;
 
-    btn.addEventListener('mouseenter', () => {
+    // mouse only: a tap plays the sound through data-sound instead
+    btn.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
       hoverStart = Date.now();
       soundTimer = window.setTimeout(() => playSound('chest_open'), 400);
     });
 
-    btn.addEventListener('mouseleave', () => {
+    btn.addEventListener('pointerleave', () => {
       if (soundTimer !== null) {
         clearTimeout(soundTimer);
         soundTimer = null;
@@ -171,6 +173,10 @@ export function initChests() {
         closeChest(chest);
       }
       hoverStart = null;
+    });
+
+    btn.addEventListener('click', () => {
+      if (soundTimer !== null && btn.dataset.sound === 'chest_open') clearTimeout(soundTimer);
     });
   });
 }

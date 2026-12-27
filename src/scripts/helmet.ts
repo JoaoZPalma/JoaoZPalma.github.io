@@ -6,6 +6,7 @@ import { playSound } from './sound';
 const BOX = 272; // portrait width in CSS px; the desktop card is zoomed
 const TUG = 34; // px of pull before it pops loose
 const NEAR = 75; // px from the head that still counts as "put it back"
+const EYES = 24; // px off the head at which the eyes no longer show in the slits
 const REST = { x: -122, y: 128 }; // under the arm
 const REACH = 66; // px from the resting helmet's middle to its outer edge
 
@@ -24,7 +25,7 @@ export function initHelmets() {
     };
 
     const settle = (on: boolean) => {
-      if (on !== worn || drag?.loose) playSound(on ? 'click2' : 'click1');
+      if (on !== worn || drag?.loose) playSound(on ? 'helmet_on' : drag?.loose ? 'helmet_drop' : 'helmet_off');
       worn = on;
       helmet.classList.toggle('off', !on);
       helmet.classList.remove('dragging', 'empty');
@@ -56,12 +57,12 @@ export function initHelmets() {
           return move(dx * 0.08, Math.min(0, dy * 0.4));
         }
         drag.loose = true;
-        playSound('click1');
+        playSound('helmet_off');
       }
       helmet.classList.add('dragging');
       const x = drag.from.x + dx;
       const y = drag.from.y + dy;
-      helmet.classList.toggle('empty', Math.hypot(x, y) > NEAR);
+      helmet.classList.toggle('empty', Math.hypot(x, y) > EYES);
       move(x, y);
     });
 

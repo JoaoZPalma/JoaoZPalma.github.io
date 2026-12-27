@@ -1,0 +1,5 @@
+[
+  { "id": "leiria", "name": "Leiria", "region": "Portugal", "x": 68, "y": 67, "label": "right" },
+  { "id": "tavira", "name": "Tavira", "region": "Algarve", "x": 71, "y": 130, "label": "right" },
+  { "id": "marinha-grande", "name": "Marinha Grande", "region": "Leiria", "x": 50, "y": 64, "label": "left" }
+]

@@ -2,6 +2,7 @@
   {
     "role": "Software Developer",
     "org": "Setwin",
+    "place": "marinha-grande",
     "images": ["/laravel.webp", "/vue.webp", "/php.webp", "/kubernetes.webp"],
     "meta": "Full-time, Sep 2025 — Present",
     "description": "Leading the production launch of a large <strong>Laravel</strong> and <strong>Vue</strong> product, and running it on <strong>Kubernetes</strong> with ArgoCD and Helm.",
@@ -10,6 +11,7 @@
   {
     "role": "Full Stack Developer",
     "org": "Praça dos Livros Livres",
+    "place": "tavira",
     "images": ["/livroslivres.webp"],
     "meta": "Freelance, Feb — Mar 2025",
     "description": "An accessible site for a <strong>non-profit</strong>, from design to deployment.",
