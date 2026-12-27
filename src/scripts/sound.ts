@@ -3,7 +3,7 @@
 export type SoundName =
   | 'click1' | 'click1_low' | 'click2_low' | 'click2'
   | 'bird' | 'chest_open' | 'light_torch' | 'puff_torch'
-  | 'helmet_on' | 'helmet_drop' | 'dice_roll' | 'dice_crit';
+  | 'helmet_on' | 'helmet_drop' | 'dice_roll' | 'dice_crit' | 'dice_pass' | 'dice_fail';
 
 const SOUNDS: Record<SoundName, { src: string; volume: number }> = {
   click1: { src: '/sounds/click1.mp3', volume: 0.6 },
@@ -19,13 +19,15 @@ const SOUNDS: Record<SoundName, { src: string; volume: number }> = {
   helmet_drop: { src: '/sounds/helmet_drop.wav', volume: 0.45 },
   dice_roll: { src: '/sounds/dice_roll.wav', volume: 0.5 },
   dice_crit: { src: '/sounds/dice_crit.wav', volume: 0.4 },
+  dice_pass: { src: '/sounds/dice_pass.wav', volume: 0.35 },
+  dice_fail: { src: '/sounds/dice_fail.wav', volume: 0.35 },
 };
 
 const STORAGE_KEY = 'sound-enabled';
 
 let soundEnabled = localStorage.getItem(STORAGE_KEY) !== 'false';
 
-export const playSound = (name: SoundName): void => {
+export const playSound = (name: SoundName): HTMLAudioElement | undefined => {
   if (!soundEnabled) return;
   const def = SOUNDS[name];
   if (!def) {
@@ -35,6 +37,15 @@ export const playSound = (name: SoundName): void => {
   const audio = new Audio(def.src);
   audio.volume = def.volume;
   void audio.play().catch(() => { /* autoplay restrictions: ignore */ });
+  return audio;
+};
+
+/** Fetch a sound ahead of time, for ones that must start on cue. */
+export const preloadSound = (name: SoundName): void => {
+  if (!soundEnabled) return;
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.src = SOUNDS[name].src;
 };
 
 export const toggleSound = (): boolean => {

@@ -56,9 +56,14 @@ def hall(sound, length, wet):
     return sound + wet * tail / abs(tail).max() * abs(sound).max()
 
 
-drop = mix(2.4, (0, 1, pipe(2.3, 330, .5)), (.27, .6, pipe(2, 333, .42, .95)), (.46, .42, pipe(1.8, 329, .36, .9)), (.59, .28, pipe(1.6, 332, .3, .9)),
-           (.68, .18, pipe(1.5, 331, .26, .85)), (.745, .12, pipe(1.4, 330, .24, .85)), (.79, .08, pipe(1.3, 332, .2, .8)))
-save('helmet_drop', mix(2.4, (0, 1, hall(drop, 1.2, .3))))
+# When each bounce lands, in seconds. The helmet hits the frame on these beats:
+# keep in step with BEATS in src/scripts/helmet.ts. The first is not at 0 so
+# there is time to fly there.
+BEATS = [.22, .49, .68, .81, .9, .965, 1.01]
+HITS = [(1, 2.3, 330, .5, 1), (.6, 2, 333, .42, .95), (.42, 1.8, 329, .36, .9), (.28, 1.6, 332, .3, .9), (.18, 1.5, 331, .26, .85),
+        (.12, 1.4, 330, .24, .85), (.08, 1.3, 332, .2, .8)]  # gain, then pipe()
+drop = mix(2.6, *((at, gain, pipe(*hit)) for at, (gain, *hit) in zip(BEATS, HITS)))
+save('helmet_drop', mix(2.6, (0, 1, hall(drop, 1.2, .3))))
 # muffled by a head: same steel, hardly any ring
 save('helmet_on', mix(.45, (0, 1, pipe(.4, 300, .06, .6)), (.07, .45, pipe(.35, 340, .045, .55))))
 
@@ -94,3 +99,7 @@ tune = [(i * .075, .6, note(p, .16)) for i, p in enumerate((G5 / 2 * 1.0, C5, E5
 chord = [(.32, g, note(p, 1.2, 1.4)) for p, g in ((C5, .4), (E5, .35), (G5, .4), (C6, .7))]
 sparkle = [(.42 + i * .07, .16, note(p, .35, 2)) for i, p in enumerate((E6, G6, C7, G6, C7))]
 save('dice_crit', mix(1.5, *tune, *chord, *sparkle, peak=.7))
+
+# Plain success and failure: the same console, two soft notes up or down.
+save('dice_pass', mix(.5, (0, .7, note(G5, .14, 1.6)), (.09, 1, note(C6, .4, 1.6)), peak=.7))
+save('dice_fail', mix(.55, (0, .8, note(E5 / 2, .2, 1.5)), (.13, 1, note(C5 / 2 * .944, .42, 1.5)), peak=.7))

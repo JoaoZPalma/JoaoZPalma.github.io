@@ -126,6 +126,8 @@ public/                  Static assets served at / (images, sounds/, fonts/)
 - **Portrait** (`Profile.astro`, `helmet.ts`): `scripts/make-paladin.py` draws
   the armour over `joao.webp` and the helmet sheet (worn / empty). The helmet is
   a button: drag it off or click it; `REST` is where it lands under the arm.
+  It bounces off the frame on the clangs of `helmet_drop.wav`: `BEATS` must match
+  in `helmet.ts` and `scripts/make-sounds.py`.
   The script holds five designs; `CHOSEN` picks one (then re-run `make-og.py`).
   The plumed ones need about 80px of room above the portrait on phones.
 - **Quest map** (Projects.astro, MAP tab): `places.json` holds the stops, oldest

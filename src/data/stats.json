@@ -51,7 +51,7 @@
   },
   {
     "name": "CHA", "value": "14",
-    "description": "Believes himself to be easy going and somewhat funny, but for the life of his do not ask him to tell a joke on the spot.",
+    "description": "Believes himself to be easy going and somewhat funny, but for the life of him, do not ask him to tell a joke on the spot.",
     "rolls": {
       "crit": "Tells a joke on the spot. It actually lands.",
       "pass": "Gets a polite chuckle and quits while ahead.",

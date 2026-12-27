@@ -5,7 +5,6 @@ import { playSound } from './sound';
 
 const DC = 10;
 const TUMBLE = 900; // ms
-const SHOWN = 10000; // ms the result stays up
 
 const modifier = (score: number) => Math.floor((score - 10) / 2);
 const signed = (n: number) => (n < 0 ? `− ${-n}` : `+ ${n}`);
@@ -27,7 +26,7 @@ function rollDie(found: Set<Outcome>, mod: number) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-let current = ''; // stat on the card, for "Roll again"
+let current = ''; // stat on the card, for "Re-roll"
 let rolling = false;
 let timers: number[] = [];
 const card = () => document.querySelector<HTMLElement>('[data-roll-card]');
@@ -87,8 +86,7 @@ export function rollStat(name: string) {
     get('sum').textContent = `${die} ${signed(mod)} = ${total}`;
     get('verdict').textContent = { crit: 'Critical success!', fumble: 'Critical failure!', pass: 'Success', fail: 'Failure' }[outcome];
     get('line').textContent = stat.rolls[outcome];
-    playSound(outcome === 'crit' ? 'dice_crit' : outcome === 'fumble' ? 'puff_torch' : 'click2');
-    later(hideRoll, SHOWN);
+    playSound(outcome === 'crit' ? 'dice_crit' : outcome === 'fumble' ? 'puff_torch' : outcome === 'pass' ? 'dice_pass' : 'dice_fail');
   };
 
   get('verdict').textContent = '';
@@ -103,10 +101,14 @@ export function initRolls() {
     btn.addEventListener('click', () => rollStat(btn.dataset.roll!));
   });
   card()?.addEventListener('click', (e) => {
-    if (!(e.target as HTMLElement).closest('[data-roll-again]')) hideRoll();
-    else if (!rolling) rollStat(current);
+    // clicks on the text do nothing, so it can be selected
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-roll-close]')) {
+      hideRoll();
+      playSound('click2');
+    } else if (target.closest('[data-roll-again]') && !rolling) rollStat(current);
   });
-  // Tapping anywhere else dismisses it too; another stat just rolls again.
+  // Tapping outside dismisses it too; another stat just rolls again.
   document.addEventListener('pointerdown', (e) => {
     if (!(e.target as HTMLElement).closest('[data-roll-card], [data-roll]')) hideRoll();
   });
