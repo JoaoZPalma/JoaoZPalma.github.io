@@ -1,11 +1,19 @@
 [
   {
     "title": "Web Portfolio",
-    "description": "A portfolio made to my taste using <strong>Astro, Typescript and Tailwind</strong>. It's simple, cozy and showcases not only my projects but a little bit of me.",
+    "description": "A cozy portfolio made to my taste. Rewritten from Next.js to <strong>Astro</strong> and plain <strong>TypeScript</strong>, with about <strong>95% less JavaScript</strong>.",
     "image": "/joao.webp",
     "link": "#",
     "available": false,
     "unavailableComment": "You're already looking at it!! :-)"
+  },
+  {
+    "title": "Self-Hosted Infrastructure",
+    "description": "A cloud <strong>k3s</strong> cluster for dev projects and a <strong>NixOS</strong> one at home, running n8n, Immich and Actual Budget.",
+    "image": "/nixos.webp",
+    "link": "#",
+    "available": false,
+    "unavailableComment": "Personal services, not open to the public :-)"
   },
   {
     "title": "Non-Profit Organization Website",
@@ -14,6 +22,14 @@
     "link": "#",
     "available": false,
     "unavailableComment": "Sadly no longer online :-("
+  },
+  {
+    "title": "LEI - UC4Me",
+    "description": "Computer vision on a <strong>Raspberry Pi</strong>, with <strong>vision-language models</strong> answering from a <strong>Flask</strong> core server.",
+    "image": "/ollama.webp",
+    "link": "#",
+    "available": false,
+    "unavailableComment": "Uni work, not available online :-("
   },
   {
     "title": "LEI - Smart Package Monitor",

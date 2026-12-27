@@ -1,13 +1,32 @@
 // Inventory grid behavior.
 // Cells contain real links, so keyboard and desktop clicks work natively.
-// Desktop cells: click adds a sound (tooltip is pure CSS hover/focus).
+// Desktop cells: click adds a sound; CSS shows the tooltip on hover/focus,
+// and it is clamped to the screen here.
 // Mobile cells: tap toggles tooltip (clamped to screen), double-tap opens link.
 import { playSound } from './sound';
+
+// The class centers the tooltip via the CSS `translate` property (Tailwind v4
+// -translate-x-1/2), so the override must use `translate` too — writing
+// `transform` would stack on top of it and double the -50% shift.
+function clampToScreen(tooltip: HTMLElement) {
+  tooltip.style.translate = '';
+  const rect = tooltip.getBoundingClientRect();
+  const padding = 4;
+  const maxRight = document.documentElement.clientWidth - padding;
+  let shift = 0;
+  if (rect.left < padding) shift = padding - rect.left;
+  else if (rect.right > maxRight) shift = maxRight - rect.right;
+  if (shift !== 0) tooltip.style.translate = `calc(-50% + ${shift}px) 0`;
+}
 
 export function initInventory() {
   document.querySelectorAll<HTMLElement>('.inventory-root').forEach((root) => {
     root.querySelectorAll<HTMLElement>('[data-cell="desktop"]').forEach((cell) => {
       cell.querySelector('a')?.addEventListener('click', () => playSound('click1_low'));
+      const tooltip = cell.querySelector<HTMLElement>('[data-tooltip]');
+      if (!tooltip) return;
+      cell.addEventListener('mouseenter', () => clampToScreen(tooltip));
+      cell.addEventListener('focusin', () => clampToScreen(tooltip));
     });
 
     root.querySelectorAll<HTMLElement>('[data-cell="mobile"]').forEach((cell) => {
@@ -26,21 +45,7 @@ export function initInventory() {
         });
         if (wasOpen) return;
         tooltip.style.opacity = '1';
-        // Clamp to the viewport. The class centers the tooltip via the CSS
-        // `translate` property (Tailwind v4 -translate-x-1/2), so the
-        // override must use `translate` too — writing `transform` would
-        // stack on top of it and double the -50% shift.
-        const rect = tooltip.getBoundingClientRect();
-        const padding = 4;
-        let shift = 0;
-        if (rect.left < padding) {
-          shift = padding - rect.left;
-        } else if (rect.right > window.innerWidth - padding) {
-          shift = (window.innerWidth - padding) - rect.right;
-        }
-        if (shift !== 0) {
-          tooltip.style.translate = `calc(-50% + ${shift}px) 0`;
-        }
+        clampToScreen(tooltip);
       });
 
       cell.addEventListener('dblclick', () => {

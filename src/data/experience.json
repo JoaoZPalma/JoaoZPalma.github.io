@@ -4,14 +4,14 @@
     "org": "Setwin",
     "images": ["/laravel.webp", "/vue.webp", "/php.webp", "/kubernetes.webp"],
     "meta": "Full-time, Sep 2025 — Present",
-    "description": "Web apps with <strong>Laravel</strong> and <strong>Vue</strong>, now knee-deep in <strong>Kubernetes</strong>.",
+    "description": "Leading the production launch of a large <strong>Laravel</strong> and <strong>Vue</strong> product, and running it on <strong>Kubernetes</strong> with ArgoCD and Helm.",
     "available": false
   },
   {
-    "role": "Web Designer & Developer",
+    "role": "Full Stack Developer",
     "org": "Praça dos Livros Livres",
     "images": ["/livroslivres.webp"],
-    "meta": "Freelance, Feb — Apr 2025",
+    "meta": "Freelance, Feb — Mar 2025",
     "description": "An accessible site for a <strong>non-profit</strong>, from design to deployment.",
     "available": false
   },

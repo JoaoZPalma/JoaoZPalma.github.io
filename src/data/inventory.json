@@ -196,5 +196,41 @@
     "alt": "Emacs",
     "tooltip": "The rival school of magic. I study it to know my enemy... and because org-mode is genuinely good.",
     "link": "https://www.gnu.org/software/emacs/"
+  },
+  {
+    "image": "/helm.webp",
+    "alt": "Helm",
+    "tooltip": "Packaged spells for Kubernetes. One chart, and a whole fleet is summoned.",
+    "link": "https://helm.sh/"
+  },
+  {
+    "image": "/argocd.webp",
+    "alt": "Argo CD",
+    "tooltip": "A many-armed familiar that keeps my clusters true to what is written in Git.",
+    "link": "https://argoproj.github.io/cd/"
+  },
+  {
+    "image": "/nixos.webp",
+    "alt": "NixOS",
+    "tooltip": "My home server, conjured whole from a single config scroll.",
+    "link": "https://nixos.org/"
+  },
+  {
+    "image": "/n8n.webp",
+    "alt": "n8n",
+    "tooltip": "Enchanted plumbing. It carries data between realms while I sleep.",
+    "link": "https://n8n.io/"
+  },
+  {
+    "image": "/tailscale.webp",
+    "alt": "Tailscale",
+    "tooltip": "A secret passage back to my home server, from anywhere in the realm.",
+    "link": "https://tailscale.com/"
+  },
+  {
+    "image": "/postgresql.webp",
+    "alt": "PostgreSQL",
+    "tooltip": "An elephant that never forgets. Unlike me.",
+    "link": "https://www.postgresql.org/"
   }
 ]

@@ -106,7 +106,7 @@ const grid = ({ cols, rows }: { cols: number; rows: number }) =>
                   data-tooltip
                   class="pointer-events-none absolute left-1/2 bottom-full mb-2 w-max -translate-x-1/2
                     rounded bg-darker_primary border-4 text-[22px] text-darker_secondary px-2 py-1 opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 transition-opacity
-                    z-10 whitespace-nowrap"
+                    z-10 max-w-[480px] whitespace-normal leading-snug"
                   style="font-family: AtlantisText; font-weight: 700;"
                 >
                   {item ? item.tooltip : `Empty slot #${index + 1}`}
