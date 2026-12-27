@@ -1,4 +1,4 @@
-# Architecture — Palma's Eldritch Codex
+# Architecture — Palma's Illuminated Codex
 
 Single-page portfolio. **Astro + Tailwind CSS v4 + vanilla TypeScript.**
 No React, no runtime framework — the build ships static HTML, one CSS file,

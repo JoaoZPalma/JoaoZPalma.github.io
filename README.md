@@ -1,6 +1,10 @@
-# Palma's Eldritch Codex - Portfolio Website
+# João Palma: Palma's Illuminated Codex
 
-Hi! My name is João and this is a portfolio website I made to showcase my love for pretty interfaces and D&D. 
+**[joaopalma.dev](https://joaopalma.dev)**, the portfolio of João Palma, full-stack developer in Portugal (Laravel, Vue, Kubernetes).
+
+[![A pixel-art character sheet with a portrait of João in a paladin's armour](public/og.png)](https://joaopalma.dev)
+
+Hi! My name is João Palma and this is a portfolio website I made to showcase my love for pretty interfaces and D&D. 
 
 I do my best to make the website accessible to everyone, so if you have any disability or difficulty using the website please let me know and I'll try and make it better. I really try my best - I just don't know everything and I am always learning. 
 
@@ -10,9 +14,9 @@ Thank you for having the time to read this! And may we chat sometime, friend!
 
 ## What You'll Find Here
 
-Rpg-Style Interface, some Draggable Windows, a couple of immersive sounds and some fairy dust.
+Rpg-Style Interface, some Draggable Windows, a couple of immersive sounds and a helmet you can pull off.
 
-## Built With Inspiration from the Dark Lords Using
+## Forged With
 
 - **Astro** (static output, zero framework JS)
 - **TypeScript** 
@@ -28,22 +32,22 @@ Curious how it's wired? See [ARCHITECTURE.md](./ARCHITECTURE.md) — it maps eve
 - **🎒 Inventory**: Some of the tools and technologies in my arsenal
 - **📦 Projects**: The quests I've completed and am working on
 - **📝 Notes**: My thoughts, learnings, and random musings
-- **❓ FAQ**: Questions you might have about this Code Warlock
+- **❓ FAQ**: Questions you might have about this Code Paladin
 - **🐦 Contacts**: How to reach me for collaborations or just to chat!
 
 ## 🚀 Want to Run This Locally?
 
 ```bash
-# Clone this magical repository
+# Clone the codex
 git clone https://github.com/joaozpalma/joaozpalma.github.io.git
 
-# Enter the mystical realm
+# Step inside
 cd joaozpalma.github.io
 
-# Summon the dependencies
+# Gather the supplies
 npm install
 
-# Cast the development spell
+# Light the lantern
 npm run dev
 ```
 
@@ -55,13 +59,13 @@ I wanted to create something that reflects who I am - someone who loves both cle
 
 ## 📞 Let's Connect!
 
-I'm always excited to meet fellow developers, D&D enthusiasts, or anyone who appreciates creative web design. You can find me at [https://joaozpalma.github.io](https://joaozpalma.github.io)
+I'm always excited to meet fellow developers, D&D enthusiasts, or anyone who appreciates creative web design. You can find me at [joaopalma.dev](https://joaopalma.dev), on [LinkedIn](https://www.linkedin.com/in/joaozpalma/) or by [email](mailto:mail@joaopalma.dev)
 
 The ravens will deliver your message... or you can just click on the contact button!
 
 ---
 
-*"I've bargained with Cursed Code and deciphered Ancient Docs. In need of a Coding Warlock? The Ravens know where to find me..."*
+*"I've battled Cursed Code and deciphered Ancient Docs. In a Mighty Quest and in need of a Coding Paladin? The Ravens know where to find me..."*
 
 ## 🙏 A Personal Note
 
