@@ -190,6 +190,7 @@ html.alternate-colors .frame-dark {
 
 /* hover: turns, pecks twice, looks up, then stands still for a good while */
 .crow-icon:hover,
+.crow-icon.play,
 :focus-visible > .crow-icon {
   animation: peck 5s steps(1) infinite;
 }
@@ -229,6 +230,7 @@ html.alternate-colors .frame-dark {
 }
 
 .chest-icon:hover,
+.chest-icon.play,
 :focus-visible > .chest-icon {
   animation: open-chest 1s steps(1) forwards;
 }
@@ -271,6 +273,17 @@ html.alternate-colors .frame-dark {
 .eye-icon:hover,
 :focus-visible .eye-icon {
   background-position: -32px 0;
+}
+
+/* .play (touch screens, initIdleIcons): no cursor to follow, so it glances around */
+.eye-icon.play {
+  animation: eye-glance 2s ease-in-out;
+}
+
+@keyframes eye-glance {
+  0%, 100% { transform: rotate(0deg) scale(2.5); }
+  15%, 40% { transform: rotate(-75deg) scale(2.5); }
+  60%, 85% { transform: rotate(75deg) scale(2.5); }
 }
 
 .eye-shadow {
@@ -334,6 +347,7 @@ html.alternate-colors .frame-dark {
 }
 
 :hover > .notes-icon,
+.notes-icon.play,
 :focus-visible > .notes-icon {
   background-position: -300px 0;
 }
@@ -354,12 +368,14 @@ html.alternate-colors .frame-dark {
   visibility: hidden;
 }
 
-:is(:hover, :focus-visible) > .icon-fx::after {
+:is(:hover, :focus-visible) > .icon-fx::after,
+.icon-fx.play::after {
   visibility: visible;
   animation: icon-frames var(--fx-speed) steps(1) infinite;
 }
 
-:is(:hover, :focus-visible) > .icon-fx > img {
+:is(:hover, :focus-visible) > .icon-fx > img,
+.icon-fx.play > img {
   opacity: 0;
 }
 
@@ -389,14 +405,79 @@ html.alternate-colors .frame-dark {
   100% { background-position: 100% 0; }
 }
 
-/* Loading ritual (scripts/ritual.ts): 96px canvas at whole-number scales. */
-.ritual {
+/* Portrait helmet (scripts/helmet.ts). The button covers just the steel shell
+   (28x37 of the portrait's 48px grid); the art has 14 more rows on top, for designs with a crest. */
+.helmet {
+  position: absolute;
+  z-index: 30;
+  left: calc(100% * 10 / 48);
+  top: calc(-100% / 48);
+  width: calc(100% * 28 / 48);
+  height: calc(100% * 37 / 48);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.6, 1);
+}
+
+.helmet.off {
+  transform: translate(var(--x, 0), var(--y, 0)) rotate(-14deg) scale(0.62);
+}
+
+.helmet.dragging {
+  z-index: 40;
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition: none;
+}
+
+.helmet-art {
+  position: absolute;
+  left: calc(-100% * 10 / 28);
+  top: calc(-100% * 13 / 37);
+  width: calc(100% * 48 / 28);
+  height: calc(100% * 62 / 37);
+  background: url('/helmet.webp') 0 0 / 200% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transition: transform 0.15s;
+}
+
+/* second frame: nobody inside */
+.helmet.off .helmet-art,
+.helmet.empty .helmet-art {
+  background-position: 100% 0;
+}
+
+.helmet:hover .helmet-art {
+  transform: translateY(-6px);
+}
+
+.helmet.dragging .helmet-art {
+  transform: none;
+}
+
+/* A little tug now and then, until someone tries it. */
+.helmet:not(.touched) .helmet-art {
+  animation: helmet-hint 7s 3s infinite;
+}
+
+@keyframes helmet-hint {
+  0%, 88%, 100% { transform: none; }
+  91% { transform: translateY(-14px) rotate(-3deg); }
+  94% { transform: translateY(-14px) rotate(3deg); }
+  97% { transform: translateY(2px); }
+}
+
+/* Loading rose window (scripts/rosewindow.ts): 96px canvas at whole-number scales. */
+.rose-window {
   width: 192px;
   height: 192px;
 }
 
 @media (min-width: 768px) and (min-height: 760px) {
-  .ritual {
+  .rose-window {
     width: 288px;
     height: 288px;
   }
@@ -411,7 +492,7 @@ html.alternate-colors .frame-dark {
   transition: opacity 0.35s linear;
 }
 
-.loader-done .ritual {
+.loader-done .rose-window {
   transform: scale(1.6);
   filter: brightness(1.8);
   transition: transform 0.35s ease-out, filter 0.1s linear;

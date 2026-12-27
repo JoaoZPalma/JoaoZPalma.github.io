@@ -21,7 +21,7 @@ fast page, easy edits after months away, content separated from markup.
 | Change bio / headings / layout | `src/pages/index.astro` |
 | Change colors / theme palettes | `@theme` + `.alternate-colors` blocks in `src/styles/global.css` |
 | Change loading-screen jokes | `LOADING_FACTS` in `src/scripts/widgets.ts` |
-| Style the loading bar | Open site with `?loader` — ritual loops forever |
+| Style the loading bar | Open site with `?loader` — it loops forever |
 | Add a sound | Drop file in `public/sounds/`, register it in `SOUNDS` in `src/scripts/sound.ts` |
 | Add a new popup window | Add `<Panel id="x" title="X">` in `index.astro` + a button with `data-panel-toggle="x"` |
 
@@ -86,6 +86,7 @@ src/
                          eye), popUp/popDown keyframes, custom scrollbars.
 scripts/make-sprites.py  Draws the sprite sheets (grimoire, lantern, speaker,
                          d20) into public/. Rerun after editing it.
+scripts/make-paladin.py  Draws the armoured portrait and the helmet.
 public/                  Static assets served at / (images, sounds/, fonts/)
 .github/workflows/deploy.yml  Push to main -> build -> GitHub Pages
 ```
@@ -106,13 +107,25 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   `theme: 'dark' | 'light'`; restored by an inline script in `<head>`
   before first paint (no flash).
 - **Loading screen is a joke.** The site is fully loaded behind it. Shown on
-  every page load: over 2.2 s a summoning circle lights up on a 96px canvas
-  (`ritual.ts`) and the grimoire opens, then it all fades. Any click or key
+  every page load: over 2.2 s a stained-glass rose window lights up on a 96px
+  canvas (`rosewindow.ts`) and the codex opens, then it all fades. Any click or key
   skips it. Knobs: `DURATION`/`FADE` in `initLoadingScreen`
   (`src/scripts/widgets.ts`). Skipped entirely under
   `prefers-reduced-motion`, which also stills animations (`global.css`).
 - **Stat rolls**: `data-roll="WIS"` buttons roll a d20 + D&D modifier against
-  DC 10 (`roll.ts`); natural 20 and 1 always win. One shared `RollCard`.
+  DC 10 (`roll.ts`); natural 20 and 1 always win. One shared `RollCard`. The
+  die is rigged to land on unseen jokes until all 4 of a stat are found
+  (`rollDie`, resets on reload), then it is fair.
+- **Icons on touch screens**: nothing hovers, so `initIdleIcons` (`widgets.ts`)
+  gives visible icons `.play` in turns. A new animated icon needs a `.play`
+  selector next to its `:hover` one, and an entry in that function's list.
+- **Theme of the copy**: a paladin. Monsters, curses and demons are things to
+  fight or find, never to serve: no pacts, patrons, rituals or summoning.
+- **Portrait** (`Profile.astro`, `helmet.ts`): `scripts/make-paladin.py` draws
+  the armour over `joao.webp` and the helmet sheet (worn / empty). The helmet is
+  a button: drag it off or click it; `REST` is where it lands under the arm.
+  The script holds five designs; `CHOSEN` picks one (then re-run `make-og.py`).
+  The plumed ones need about 80px of room above the portrait on phones.
 - **Vim keys** (`vim.ts`): h/j/k/l move focus to the nearest control in the top
   window or page, else scroll; `:` opens `VimBar`. `:set novim` is remembered
   in localStorage `vim-keys`. New ex commands go in `run()`.

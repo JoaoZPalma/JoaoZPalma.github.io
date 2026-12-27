@@ -1,4 +1,4 @@
-// Vim keys, for those who sold their soul too. h/j/k/l move focus to the
+// Vim keys, for those who swore the oath too. h/j/k/l move focus to the
 // nearest control in that direction (or scroll when there is none), gg/G jump
 // to the ends, and ":" opens a command line. ":set novim" turns the
 // single-key shortcuts off and is remembered; ":" itself always works.

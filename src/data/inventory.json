@@ -32,7 +32,7 @@
   {
     "image": "/github.webp",
     "alt": "GitHub",
-    "tooltip": "Magic repository where I store my code and collaborate with other wizards.",
+    "tooltip": "Magic repository where I store my code and collaborate with the rest of the party.",
     "link": "https://github.com/"
   },
   {
@@ -68,7 +68,7 @@
   {
     "image": "/coffee.webp",
     "alt": "Coffee",
-    "tooltip": "The black potion that fuels my coding sessions, a must-have for any wizard/warlock.",
+    "tooltip": "The black potion that fuels my coding sessions, a must-have for any paladin on the night watch.",
     "link": "https://en.wikipedia.org/wiki/Coffee"
   },
   {
@@ -110,37 +110,37 @@
   {
     "image": "/c.webp",
     "alt": "C Programming Language",
-    "tooltip": "The forbidden incantation. When I need to commune directly with the machine spirits.",
+    "tooltip": "The old tongue. When I need to speak directly with the machine.",
     "link": "https://en.wikipedia.org/wiki/C_(programming_language)"
   },
   {
     "image": "/java.webp",
     "alt": "Java Programming Language",
-    "tooltip": "The ancient rune of enterprise wizards. I once battled NullPointerException dragons.",
+    "tooltip": "The ancient rune of the enterprise guilds. I once battled NullPointerException dragons.",
     "link": "https://www.java.com/"
   },
   {
     "image": "/python.webp",
     "alt": "Python",
-    "tooltip": "My serpent familiar—conjuring CNNs to see, LLMs to speak, and scripts to automate my dark rituals.",
+    "tooltip": "My loyal serpent: training CNNs to see, LLMs to speak, and scripts to automate my daily quests.",
     "link": "https://www.python.org/"
   },
   {
     "image": "/sql.webp",
     "alt": "SQL",
-    "tooltip": "The language of databases, where I summon and manipulate data from the abyss.",
+    "tooltip": "The language of databases, where I fish data out of the deep.",
     "link": "https://en.wikipedia.org/wiki/SQL"
   },
   {
     "image": "/php.webp",
     "alt": "PHP",
-    "tooltip": "The elephant familiar I commune with daily. Ancient magic that still runs most of the realm.",
+    "tooltip": "The loyal elephant I ride with daily. Ancient magic that still runs most of the realm.",
     "link": "https://www.php.net/"
   },
   {
     "image": "/laravel.webp",
     "alt": "Laravel",
-    "tooltip": "My backend spellbook of choice, with elegant rituals for routing, queues, and Eloquent summonings.",
+    "tooltip": "My backend spellbook of choice, with elegant chapters on routing, queues, and Eloquent.",
     "link": "https://laravel.com/"
   },
   {
@@ -152,13 +152,13 @@
   {
     "image": "/kubernetes.webp",
     "alt": "Kubernetes",
-    "tooltip": "The helm that steers my fleet of cursed containers. A dark art I'm still mastering.",
+    "tooltip": "The helm that steers my fleet of containers. A craft I'm still mastering.",
     "link": "https://kubernetes.io/"
   },
   {
     "image": "/githubActions.webp",
     "alt": "GitHub Actions",
-    "tooltip": "Self-casting spells! My rituals of building and deploying trigger themselves on every push.",
+    "tooltip": "Self-casting spells! Building and deploying happen on their own on every push.",
     "link": "https://github.com/features/actions"
   },
   {
@@ -182,7 +182,7 @@
   {
     "image": "/ollama.webp",
     "alt": "Ollama",
-    "tooltip": "Summons LLM spirits onto my own hardware. No cloud daemons required.",
+    "tooltip": "Keeps LLMs in my own castle, on my own hardware. No cloud required.",
     "link": "https://ollama.com/"
   },
   {
@@ -200,7 +200,7 @@
   {
     "image": "/helm.webp",
     "alt": "Helm",
-    "tooltip": "Packaged spells for Kubernetes. One chart, and a whole fleet is summoned.",
+    "tooltip": "Packaged spells for Kubernetes. One chart, and a whole fleet sets sail.",
     "link": "https://helm.sh/"
   },
   {

@@ -2,7 +2,7 @@
   {
     "title": "Web Portfolio",
     "description": "A cozy portfolio made to my taste. Rewritten from Next.js to <strong>Astro</strong> and plain <strong>TypeScript</strong>, with about <strong>95% less JavaScript</strong>.",
-    "image": "/joao.webp",
+    "image": "/paladin.webp",
     "link": "#",
     "available": false,
     "unavailableComment": "You're already looking at it!! :-)"

@@ -41,6 +41,13 @@ book = load('grimoire.webp')
 for row, line in enumerate(('...acBBBBBBBBBBBBBBBBBBBBBBDBa..', '...acCCCCCCCaCCCCCCCCCCCCCCCCa..', '....aaaaaaaa.aaaaaaaaaaaaaaaa...'), 28):
     for col, c in enumerate(line):
         book.putpixel((col, row), rgba({'a': A, 'c': C, 'B': B, 'C': C, 'D': D}[c]) if c != '.' else (0, 0, 0, 0))
+# cover: plain leather with a gold cross (safe to run on its own output)
+rect(book, 10, 7, 22, 19, B)
+for y in range(6, 20):
+    book.putpixel((15, y), rgba(E if y < 14 else F)), book.putpixel((16, y), rgba(E if y < 14 else F))
+for x in range(12, 20):
+    book.putpixel((x, 10), rgba(E)), book.putpixel((x, 11), rgba(F if x not in (15, 16) else E))
+book.save(PUB + 'grimoire.webp', lossless=True)
 HINGE = 21   # x where the front cover meets the spine
 GUTTER = 22  # x of the fold once it is open
 
@@ -110,13 +117,13 @@ def opened():
             if x not in gaps:
                 put(im, x, y + (x + shift >= 32) + (x + shift >= 38), INK)
     put(im, 26, 8, F), put(im, 27, 8, F), put(im, 26, 9, F)                  # drop cap
-    # an ink study of the sigil: the gold one is on the cover's outside, face down
-    art = ('...xxxxx...', '.xx.....xx.', '.x.......x.', 'x..x.x.x..x', 'x...xxx...x', 'x..xx.xx..x',
-           'x...xxx...x', 'x..x.x.x..x', '.x.......x.', '.xx.....xx.', '...xxxxx...')
+    # illuminated page: a big initial P with a painted border, then its text
+    art = ('ggggggggg..', 'gbbbbbbbg.x', 'gbGGGGbbg..', 'gbGbbGbbg.x', 'gbGbbGbbg..', 'gbGGGGbbg.x', 'gbGbbbbbg..',
+           'gbGbbrrbg.x', 'gbGbbrrbg..', 'gbbbbbbbg..', 'ggggggggg..', '...........', 'xxxx.xxxxxx', '...........', 'xxxxxxx.xxx')
     for ry, line in enumerate(art):
         for rx, c in enumerate(line):
-            if c == 'x':
-                put(im, 7 + rx, 8 + ry, INK)
+            if c != '.':
+                put(im, 7 + rx, 7 + ry, {'x': INK, 'g': F, 'b': '#2f62ab', 'G': GLOW, 'r': '#c0392f'}[c])
     # ribbon marker, hanging out of the fold
     for y, c in ((28, F), (29, E), (30, E), (31, F)):
         put(im, 23, y, c)

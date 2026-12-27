@@ -1,11 +1,11 @@
 [
   {
     "question": "Who are you?",
-    "answer": "My name is <b>João Palma</b>, a <b>developer</b> who loves to nitpick about <b>uncentered divs</b>. I'm a <b>warlock</b> because I sold my soul to Vim, and now I must make <b>daily coffee offerings to my belly</b>. Nice to meet you, fellow traveler!"
+    "answer": "My name is <b>João Palma</b>, a <b>developer</b> who loves to nitpick about <b>uncentered divs</b>. I'm a <b>paladin</b> because I swore an oath to Vim, and I keep my strength up with <b>daily coffee</b>. The helmet comes off, by the way: <b>give it a pull</b>. Nice to meet you, fellow traveler!"
   },
   {
     "question": "What technologies fuel your craft?",
-    "answer": "By day I wield <b>Laravel</b>, <b>Vue</b> and <b>Kubernetes</b>. My grimoire also holds <b>Astro</b>, <b>TypeScript</b>, <b>Tailwind CSS</b>, <b>Docker</b>, <b>Python</b>, and more. Consult the <b>Inventory</b> section for the complete arsenal."
+    "answer": "By day I wield <b>Laravel</b>, <b>Vue</b> and <b>Kubernetes</b>. My codex also holds <b>Astro</b>, <b>TypeScript</b>, <b>Tailwind CSS</b>, <b>Docker</b>, <b>Python</b>, and more. Consult the <b>Inventory</b> section for the complete arsenal."
   },
   {
     "question": "Can I see your creations?",

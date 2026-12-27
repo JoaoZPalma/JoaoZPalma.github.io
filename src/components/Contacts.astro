@@ -1,24 +1,24 @@
 ---
 // Contact panel: raven blurb, email button, social links. Pure static HTML.
-// my-auto centers it but, unlike justify-center, never cuts off the top when
-// the screen is shorter than the content.
+// Phones: the raven leads and the rows spread over the whole height; grow without
+// shrink means it scrolls, never clips, when the screen is too short.
 const text = 'text-darker_secondary text-2xl text-center';
 const regular = 'font-family: AtlantisText; font-weight: 400;';
 ---
 
-<div class="my-auto w-full p-4 flex flex-col items-center md:h-[640px] md:justify-evenly" aria-label="Contact information">
+<div class="grow shrink-0 w-full p-4 flex flex-col items-center justify-evenly gap-3 md:gap-0 md:h-[640px]" aria-label="Contact information">
   <p class={text} style={regular}>
     "My raven delivery service is <span class="font-bold">always open.</span><br />
     Send a message!&mdash;I don't bite (much)."
   </p>
-  <img src="/contactCrow.webp" alt="Cool image of a Crow" class="w-[60%]" width="800" height="600" loading="lazy" />
+  <img src="/contactCrow.webp" alt="Cool image of a Crow" class="max-md:order-first w-[min(75%,40vh)] md:w-[60%] max-md:aspect-[13/9] max-md:object-cover max-md:object-[80%_50%]" width="800" height="600" loading="lazy" />
   <p class={text} style={regular}>
     email me at: <a href="mailto:mail@joaopalma.dev" class="link">mail@joaopalma.dev</a><br />
     or <b>press the button below</b> to magically open your email app.
   </p>
   <a
     href="mailto:mail@joaopalma.dev"
-    class="my-6 md:my-0 border-6 border-secondary px-3 pt-2 pb-1 bg-darker_primary text-darker_secondary text-4xl hover:bg-lighter_button transition-colors"
+    class="border-6 border-secondary px-3 pt-2 pb-1 bg-darker_primary text-darker_secondary text-3xl max-[359px]:text-2xl md:text-4xl whitespace-nowrap hover:bg-lighter_button transition-colors"
     style="font-family: AtlantisText; font-weight: 900;"
   >
     CAST &nbsp;"EMAIL"

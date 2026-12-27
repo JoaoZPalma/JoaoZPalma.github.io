@@ -31,9 +31,9 @@ def sprite(name, box, scale, x, bottom):
 
 title = font('AtlantisHeadline-Bold', 78)
 text(84, 78, "PALMA'S", title, 5)
-text(84, 160, 'ELDRITCH', title, 5)
+text(84, 168, 'ILLUMINATED', font('AtlantisHeadline-Bold', 64), 5)
 text(84, 242, 'CODEX', title, 5)
-text(86, 344, 'João Palma, Code Warlock', font('AtlantisText-Bold', 38))
+text(86, 344, 'João Palma, Code Paladin', font('AtlantisText-Bold', 38))
 text(86, 392, 'Full-Stack · Laravel · Vue · Kubernetes', font('AtlantisText-Regular', 28))
 
 for x in range(86, 700, 22):
@@ -43,13 +43,14 @@ sprite('grimoire.webp', (0, 0, 32, 32), 3, 308, 562)
 sprite('d20.webp', (0, 0, 48, 48), 2, 460, 562)
 sprite('CrowIdle.webp', (0, 0, 48, 27), 4, 610, 562)
 
-# portrait, frame and hat, placed as in Profile.astro (300px box, here x1.2)
-k, px, py = 1.2, 752, 180
-fit = lambda name, size, how=Image.NEAREST: load(name).resize((round(size * k),) * 2, how)
-card.alpha_composite(fit('joao.webp', 272), (px + round(14 * k), py + round(14 * k)))
+# portrait and frame, placed as in Profile.astro (300px box, here x1.2), with
+# the helmet off and resting under the arm as in helmet.ts
+k, px, py = 1.2, 752, 150
+fit = lambda name, size: load(name).resize((round(size * k),) * 2, Image.NEAREST)
+card.alpha_composite(fit('paladin.webp', 272), (px + round(14 * k), py + round(14 * k)))
 card.alpha_composite(fit('frame250.webp', 300), (px, py))
-hat = fit('wizardHat.webp', 177 * 1.1, Image.LANCZOS).rotate(-15, Image.BICUBIC, expand=True)
-cx, cy = 14 + 68 + 88.5, 14 - 68 + 88.5
-card.alpha_composite(hat, (px + round(cx * k) - hat.width // 2, py + round(cy * k) - hat.height // 2))
+helmet = load('helmet.webp').crop((48, 0, 96, 62))
+helmet = helmet.resize((48 * 4, 62 * 4), Image.NEAREST).rotate(14, Image.NEAREST, expand=True)
+card.alpha_composite(helmet, (px - 78, py + 170))
 
 card.convert('RGB').save(PUB + 'og.png', optimize=True)

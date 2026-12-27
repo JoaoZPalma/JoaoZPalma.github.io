@@ -1,7 +1,7 @@
 // Small page widgets: theme toggle, sound toggle, mobile controls drawer,
 // chest hover sounds/animation, eye-follows-cursor, loading screen.
 import { playSound, toggleSound, isSoundEnabled } from './sound';
-import { createRitual } from './ritual';
+import { createRoseWindow } from './rosewindow';
 
 const THEME_KEY = 'theme';
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -104,6 +104,48 @@ export function initMobileControlsDrawer() {
   });
 }
 
+function closeChest(chest: HTMLElement) {
+  chest.classList.remove('close');
+  void chest.offsetWidth; // restart animation
+  chest.classList.add('close');
+  setTimeout(() => chest.classList.remove('close'), 1000);
+}
+
+// Nothing hovers on a phone, so the icons on screen take turns playing their
+// hover animation (.play in global.css), one at a time and without sound.
+export function initIdleIcons() {
+  if (prefersReducedMotion()) return;
+  const PLAY = 2000;
+  const REST = 900;
+  const touch = window.matchMedia('(hover: none), (max-width: 767px)');
+  const icons = Array.from(
+    document.querySelectorAll<HTMLElement>('.chest-icon, .notes-icon, .eye-icon, .crow-icon, .icon-fx'),
+  );
+  const visible = new Set<Element>();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+  }, { threshold: 0.6 });
+  icons.forEach((icon) => observer.observe(icon));
+
+  let last = -1;
+  const next = () => {
+    // <main> is inert while a window covers it
+    const paused = !touch.matches || document.hidden || document.querySelector('main')?.inert;
+    const order = icons.map((_, i) => (last + 1 + i) % icons.length);
+    const i = paused ? undefined : order.find((n) => visible.has(icons[n]));
+    if (i === undefined) return void setTimeout(next, REST);
+    last = i;
+    const icon = icons[i];
+    icon.classList.add('play');
+    setTimeout(() => {
+      icon.classList.remove('play');
+      if (icon.matches('.chest-icon')) closeChest(icon);
+      setTimeout(next, REST);
+    }, PLAY);
+  };
+  next();
+}
+
 // Chest artifact: open animation is pure CSS (:hover). JS adds the delayed
 // open sound and the close animation when leaving after a long hover.
 export function initChests() {
@@ -126,10 +168,7 @@ export function initChests() {
       }
       const hovered = hoverStart ? Date.now() - hoverStart : 0;
       if (hovered >= 700) {
-        chest.classList.remove('close');
-        void chest.offsetWidth; // restart animation
-        chest.classList.add('close');
-        setTimeout(() => chest.classList.remove('close'), 1000);
+        closeChest(chest);
       }
       hoverStart = null;
     });
@@ -162,24 +201,24 @@ export function initEyes() {
 // Keep these short: they are on screen for about two seconds.
 const LOADING_FACTS = [
   "The first debugged bug was an actual moth, in 1947.",
-  "Wizards prefer TypeScript: fewer cursed scrolls.",
+  "Paladins prefer TypeScript: fewer cursed scrolls.",
   "Coffee is the true source of all spellcasting.",
   "Debug tip: consult your rubber duck familiar.",
   "Ada Lovelace cast the first program in 1843.",
   "Why dark mode? Light attracts bugs!",
-  "The Octocat is part demon, part mascot",
-  "Changing a lantern rune? That's a hardware ritual!",
-  "The first computer virus was summoned in 1971.",
+  "The Octocat is part octopus, part cat",
+  "Changing a lantern rune? That's a hardware quest!",
+  "The first computer virus was slain in 1972.",
   "Java sorcerers wear glasses. They can't C#!",
   "Tux once defeated a BSD daemon in combat.",
   "The '@' rune has carried messages since 1971.",
-  "10 kinds of warlocks: those who know binary, and not.",
+  "10 kinds of paladins: those who know binary, and not.",
   "The first website still stands at info.cern.ch.",
   "The sorcerer went broke. Used all his cache.",
-  "Don't press F5, the ritual is delicate.",
+  "Don't press F5, the glass is delicate.",
 ];
 
-// Decorative loading ritual, shown on every page load. The page is already
+// Decorative loading screen, shown on every page load. The page is already
 // fully loaded behind it; any click or key skips it.
 export function initLoadingScreen() {
   const screen = document.getElementById('loading-screen');
@@ -207,8 +246,8 @@ export function initLoadingScreen() {
   const bar = screen.querySelector<HTMLElement>('[data-loader-bar]')!;
   const pcts = screen.querySelectorAll<HTMLElement>('[data-loader-pct]');
   const fillText = screen.querySelector<HTMLElement>('[data-loader-fill-text]')!;
-  const canvas = screen.querySelector<HTMLCanvasElement>('[data-loader-ritual]')!;
-  const draw = createRitual(canvas);
+  const canvas = screen.querySelector<HTMLCanvasElement>('[data-loader-window]')!;
+  const draw = createRoseWindow(canvas);
 
   const DURATION = 2200;
   const FADE = 350;
@@ -220,7 +259,7 @@ export function initLoadingScreen() {
     finished = true;
     window.removeEventListener('keydown', finish);
     screen.style.pointerEvents = 'none';
-    screen.classList.add('loader-done'); // circle bursts outward while it fades
+    screen.classList.add('loader-done'); // window swells with light while it fades
     setTimeout(() => screen.remove(), FADE);
   };
 

@@ -10,6 +10,25 @@ const SHOWN = 10000; // ms the result stays up
 const modifier = (score: number) => Math.floor((score - 10) / 2);
 const signed = (n: number) => (n < 0 ? `− ${-n}` : `+ ${n}`);
 
+type Outcome = 'crit' | 'pass' | 'fail' | 'fumble';
+
+// natural 20 and 1 win over the arithmetic, as they should
+const outcomeOf = (die: number, mod: number): Outcome =>
+  die === 20 ? 'crit' : die === 1 ? 'fumble' : die + mod >= DC ? 'pass' : 'fail';
+
+// The die is rigged: until all four jokes of a stat have been seen this visit,
+// it only lands on a number that leads to a new one. After that it is fair.
+const seen = new Map<string, Set<Outcome>>();
+const FACES = Array.from({ length: 20 }, (_, i) => i + 1);
+
+function rollDie(found: Set<Outcome>, mod: number) {
+  const fresh = FACES.filter((n) => !found.has(outcomeOf(n, mod)));
+  const pool = fresh.length ? fresh : FACES;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+let current = ''; // stat on the card, for "Roll again"
+let rolling = false;
 let timers: number[] = [];
 const card = () => document.querySelector<HTMLElement>('[data-roll-card]');
 const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
@@ -18,6 +37,11 @@ export function hideRoll(): boolean {
   const el = card();
   if (!el || el.classList.contains('hidden')) return false;
   timers.forEach(clearTimeout);
+  rolling = false;
+  if (el.contains(document.activeElement)) {
+    Array.from(document.querySelectorAll<HTMLElement>(`[data-roll="${current}"]`))
+      .find((b) => b.getClientRects().length)?.focus({ preventScroll: true });
+  }
   el.classList.add('hidden');
   return true;
 }
@@ -32,17 +56,21 @@ export function rollStat(name: string) {
   timers = [];
 
   const get = (key: string) => el.querySelector<HTMLElement>(`[data-roll-${key}]`)!;
-  const die = Math.floor(Math.random() * 20) + 1;
+  current = stat.name;
+  rolling = true;
+  const found = seen.get(current) ?? new Set<Outcome>();
+  seen.set(current, found);
   const mod = modifier(Number(stat.value));
+  const die = rollDie(found, mod);
   const total = die + mod;
-  // natural 20 and 1 win over the arithmetic, as they should
-  const outcome = die === 20 ? 'crit' : die === 1 ? 'fumble' : total >= DC ? 'pass' : 'fail';
+  const outcome = outcomeOf(die, mod);
 
   get('title').textContent = `${stat.name} check`;
   get('about').textContent = stat.description; // phones only; desktop has the tooltip
   get('number').textContent = '';
   get('sum').textContent = 'Rolling...';
   get('line').textContent = '';
+  get('found').textContent = `Jokes found: ${found.size}/4`;
   el.removeAttribute('data-outcome');
   el.classList.remove('hidden');
   const sprite = get('die');
@@ -50,6 +78,9 @@ export function rollStat(name: string) {
   void sprite.offsetWidth; // restart animation
 
   const reveal = () => {
+    rolling = false;
+    found.add(outcome);
+    get('found').textContent = found.size === 4 ? 'All 4 jokes found!' : `Jokes found: ${found.size}/4`;
     sprite.classList.remove('rolling');
     el.dataset.outcome = outcome;
     get('number').textContent = String(die);
@@ -71,7 +102,10 @@ export function initRolls() {
   document.querySelectorAll<HTMLElement>('[data-roll]').forEach((btn) => {
     btn.addEventListener('click', () => rollStat(btn.dataset.roll!));
   });
-  card()?.addEventListener('click', hideRoll);
+  card()?.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('[data-roll-again]')) hideRoll();
+    else if (!rolling) rollStat(current);
+  });
   // Tapping anywhere else dismisses it too; another stat just rolls again.
   document.addEventListener('pointerdown', (e) => {
     if (!(e.target as HTMLElement).closest('[data-roll-card], [data-roll]')) hideRoll();

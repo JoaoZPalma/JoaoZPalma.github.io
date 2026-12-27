@@ -1,7 +1,7 @@
 ---
-// Decorative loading screen. The site is fully loaded behind it: a summoning
-// circle (scripts/ritual.ts) lights up over DURATION, the grimoire opens, and
-// the page appears. Any click or key skips it. Open the site with ?loader to
+// Decorative loading screen. The site is fully loaded behind it: a
+// stained-glass rose window (scripts/rosewindow.ts) lights up over DURATION,
+// the codex opens, and the page appears. Any click or key skips it. Open the site with ?loader to
 // keep it looping. Timing and jokes live in scripts/widgets.ts.
 ---
 
@@ -18,7 +18,7 @@
       OPENING THE CODEX...
     </h1>
 
-    <canvas data-loader-ritual width="96" height="96" class="ritual pixelated mb-4"></canvas>
+    <canvas data-loader-window width="96" height="96" class="rose-window pixelated mb-4"></canvas>
 
     <div class="w-full md:w-[500px] h-8 md:h-10 bg-darker_secondary border-4 md:border-6 border-darker_secondary pixelated relative overflow-hidden">
       <div data-loader-bar class="loader-bar h-full bg-darker_primary" style="width: 0%;"></div>
@@ -37,12 +37,12 @@
 
     <div class="mt-4 md:mt-6 bg-darker_primary border-4 md:border-6 border-darker_secondary p-3 md:p-4 w-full md:max-w-lg pixelated">
       <p data-loader-fact class="text-secondary text-base md:text-xl text-center leading-relaxed md:leading-normal" style="font-family: AtlantisText; font-weight: 700;">
-        Shuffling the deck of arcane facts...
+        Shuffling the deck of quest facts...
       </p>
     </div>
 
     <p data-loader-caption class="mt-3 text-darker_primary text-base md:text-lg italic text-center" style="font-family: AtlantisText; font-weight: 400;">
-      (actually loaded in <span data-loader-time>~0.000005</span>s. The ritual is just pretty)
+      (actually loaded in <span data-loader-time>~0.000005</span>s. The window is just pretty)
     </p>
   </div>
 </div>
