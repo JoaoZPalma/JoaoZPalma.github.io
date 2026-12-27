@@ -14,6 +14,8 @@ import Profile from '../components/Profile.astro';
 import Button from '../components/Button.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import SoundToggle from '../components/SoundToggle.astro';
+import RollCard from '../components/RollCard.astro';
+import VimBar from '../components/VimBar.astro';
 import stats from '../data/stats.json';
 ---
 
@@ -65,15 +67,15 @@ import stats from '../data/stats.json';
       <div data-codex-card class="border-0 md:border-16 md:border-darker_secondary">
         <div class="bg-primary max-w-[100vw] md:aspect-square md:w-[800px] md:h-[800px]">
           <header>
-            <h1 class="text-5xl leading-tight text-darker_secondary pt-10 md:pt-6 md:pl-6 pb-6 md:pb-0 text-center md:text-left" style="font-family: AtlantisText; font-weight: 900; text-shadow: 4px 4px 0 var(--color-darker_primary);">
+            <h1 class="text-5xl max-[359px]:text-[2.5rem] leading-tight text-darker_secondary pt-10 md:pt-6 md:pl-6 pb-6 md:pb-0 text-center md:text-left" style="font-family: AtlantisText; font-weight: 900; text-shadow: 4px 4px 0 var(--color-darker_primary);">
               PALMA'S ELDRITCH<br />
               CODEX
             </h1>
           </header>
 
           <!-- Mobile Layout - ordered flow -->
-          <div class="block md:hidden px-4">
-            <section class="w-full text-5xl text-darker_secondary leading-none pl-6 pr-6 overflow-hidden text-center" style="font-family: AtlantisText; font-weight: 700;" aria-labelledby="bio-heading-mobile">
+          <div class="block md:hidden px-4 overflow-x-clip">
+            <section class="w-full text-5xl max-[359px]:text-[2.5rem] text-darker_secondary leading-none pl-6 pr-6 overflow-hidden text-center" style="font-family: AtlantisText; font-weight: 700;" aria-labelledby="bio-heading-mobile">
               <h2 id="bio-heading-mobile" class="mx-auto w-fit text-center overflow-hidden whitespace-nowrap">------ BIO ------</h2>
               <p class="text-2xl break-words" style="font-family: AtlantisText; font-weight: 400;">
                 "I've bargained with Cursed Code and deciphered Ancient Docs.
@@ -86,7 +88,7 @@ import stats from '../data/stats.json';
 
             <div class="flex flex-col items-center mt-8 px-4">
               <Profile />
-              <span class="w-full text-5xl leading-tight text-darker_secondary text-center mt-1" style="font-family: AtlantisText; font-weight: 500; text-shadow: 3px 3px 0 var(--color-darker_primary);" role="heading" aria-level="2">
+              <span class="w-full text-5xl max-[359px]:text-[2.5rem] leading-tight text-darker_secondary text-center mt-1" style="font-family: AtlantisText; font-weight: 500; text-shadow: 3px 3px 0 var(--color-darker_primary);" role="heading" aria-level="2">
                 CODE WARLOCK
               </span>
               <span class="w-full text-xl leading-tight text-darker_secondary text-center" style="font-family: AtlantisText; font-weight: 400;">
@@ -94,29 +96,24 @@ import stats from '../data/stats.json';
               </span>
             </div>
 
-            <section class="w-full text-5xl text-darker_secondary pl-6 pr-6 mt-3 text-center" style="font-family: AtlantisText; font-weight: 700;" aria-labelledby="stats-heading-mobile">
+            <section class="w-full text-5xl max-[359px]:text-[2.5rem] text-darker_secondary pl-6 pr-6 mt-3 text-center" style="font-family: AtlantisText; font-weight: 700;" aria-labelledby="stats-heading-mobile">
               <h2 id="stats-heading-mobile" class="mx-auto w-fit text-center overflow-hidden whitespace-nowrap">---- STATS ----</h2>
-              <ul class="grid grid-cols-2 gap-1 text-4xl ml-4 leading-snug justify-between" role="list">
+              <ul class="grid grid-cols-2 gap-1 text-4xl max-[359px]:text-[1.75rem] ml-4 max-[359px]:ml-0 leading-snug justify-between" role="list">
                 {stats.map((stat) => (
                   <li class="relative" role="listitem">
-                    <span
-                      class="w-max cursor-help group inline-block underline decoration-3 hover:decoration-wavy hover:decoration-1 z-35 relative"
-                      tabindex="0"
+                    <button
+                      type="button"
+                      data-roll={stat.name}
+                      class="w-max cursor-pointer group inline-block underline decoration-3 hover:decoration-wavy hover:decoration-1 z-35 relative"
                       aria-describedby={`${stat.name.toLowerCase()}-description-mobile`}
                     >
                       {stat.name} - {stat.value}
-                      <span
-                        id={`${stat.name.toLowerCase()}-description-mobile`}
-                        class="pointer-events-none invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus:visible group-focus:opacity-100 group-focus:translate-y-0 transition-all duration-200 ease-out absolute bottom-full left-0 w-32 md:w-48 text-center transform mb-2
-                            bg-darker_primary border-4 border-secondary p-1 text-xl"
-                        role="tooltip"
-                      >
-                        {stat.description}
-                      </span>
-                    </span>
+                      <span id={`${stat.name.toLowerCase()}-description-mobile`} class="hidden">{stat.description}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
+              <p class="text-xl italic" style="font-weight: 400;">(tap a stat to roll for it)</p>
             </section>
 
             <div class="flex flex-col items-center gap-2 mt-6 px-4">
@@ -131,7 +128,7 @@ import stats from '../data/stats.json';
               </button>
             </div>
 
-            <section class="w-full text-5xl text-darker_secondary pl-6 pr-6 pb-12 mt-3 leading-normal text-center" style="font-family: AtlantisText; font-weight: 700;" aria-labelledby="artifacts-heading-mobile">
+            <section class="w-full text-5xl max-[359px]:text-[2.5rem] text-darker_secondary pl-6 pr-6 pb-12 mt-3 leading-normal text-center" style="font-family: AtlantisText; font-weight: 700;" aria-labelledby="artifacts-heading-mobile">
               <h2 class="overflow-hidden leading-none whitespace-nowrap">---------------------------</h2>
               <h2 id="artifacts-heading-mobile" class="text-wrap leading-none">CURSED ARTIFACTS </h2>
               <h2 class="overflow-hidden leading-none whitespace-nowrap">---------------------------</h2>
@@ -224,9 +221,10 @@ import stats from '../data/stats.json';
                   <ul class="grid grid-cols-2 gap-1 text-4xl ml-4 leading-snug" role="list">
                     {stats.map((stat) => (
                       <li class="relative" role="listitem">
-                        <span
-                          class="w-max cursor-help group inline-block underline decoration-3 hover:decoration-wavy hover:decoration-1 z-35 relative"
-                          tabindex="0"
+                        <button
+                          type="button"
+                          data-roll={stat.name}
+                          class="w-max cursor-pointer group inline-block underline decoration-3 hover:decoration-wavy hover:decoration-1 z-35 relative"
                           aria-describedby={`${stat.name.toLowerCase()}-description`}
                         >
                           {stat.name} - {stat.value}
@@ -237,8 +235,9 @@ import stats from '../data/stats.json';
                             role="tooltip"
                           >
                             {stat.description}
+                            <span class="block text-lg italic leading-tight" style="font-weight: 400;">(click to roll)</span>
                           </span>
-                        </span>
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -344,6 +343,9 @@ import stats from '../data/stats.json';
       </div>
     </div>
   </main>
+
+  <RollCard />
+  <VimBar />
 </Layout>
 
 <script>
@@ -352,6 +354,8 @@ import stats from '../data/stats.json';
   import { initFaq } from '../scripts/faq';
   import { initNotes } from '../scripts/notes';
   import { initQuestLog } from '../scripts/questlog';
+  import { initRolls } from '../scripts/roll';
+  import { initVim } from '../scripts/vim';
   import {
     initThemeToggles,
     initSoundToggles,
@@ -367,6 +371,8 @@ import stats from '../data/stats.json';
   initFaq();
   initNotes();
   initQuestLog();
+  initRolls();
+  initVim();
   initThemeToggles();
   initSoundToggles();
   initMobileControlsDrawer();

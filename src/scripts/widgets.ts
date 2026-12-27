@@ -1,6 +1,7 @@
 // Small page widgets: theme toggle, sound toggle, mobile controls drawer,
 // chest hover sounds/animation, eye-follows-cursor, loading screen.
 import { playSound, toggleSound, isSoundEnabled } from './sound';
+import { createRitual } from './ritual';
 
 const THEME_KEY = 'theme';
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -158,31 +159,28 @@ export function initEyes() {
   });
 }
 
+// Keep these short: they are on screen for about two seconds.
 const LOADING_FACTS = [
-  "Arcane fact: The first documented bug was an actual moth trapped in a computer in 1947!",
-  "Did you know? Wizards prefer TypeScript – fewer cursed scrolls.",
-  "Developer lore: Coffee is the true source of all spellcasting power ☕",
-  "Debug tip: Try talking to a rubber duck familiar. It works.",
-  "Fun fact: The 'spam' curse originated in a Monty Python chant!",
-  "History check: Ada Lovelace cast the first program in 1843!",
-  "Joke: Why do code wizards prefer dark mode? Light attracts bugs!",
-  "Mythos: GitHub's Octocat is said to be part demon, part mascot 🐙",
-  "Did you know? Stack Overflow has answered more questions than any village elder.",
-  "Joke: How many spellcasters to change a lantern rune? None, it's a hardware ritual!",
-  "Ancient code: The first computer virus was summoned in 1971!",
-  "Did you know? HTML was the first incantation to bind text with links!",
-  "Joke: Why do Java sorcerers wear glasses? Because they can't C#!",
-  "Mascot trivia: The Linux penguin, Tux, once defeated a BSD daemon in ritual combat.",
-  "Did you know? The '@' rune has been used in messages since 1971!",
-  "Joke: There are only 10 kinds of warlocks: those who understand binary and those who don't!",
-  "Timeless link: The first website still exists at info.cern.ch – guarded by ancient firewalls.",
-  "Did you know? WiFi is short for 'Wizardry for Internet Frequency Incantations' (just kidding)",
-  "Joke: Why did the sorcerer go broke? He used all his cache on potions!",
-  "Loading... Please don't press F5, the ritual is delicate.",
+  "The first debugged bug was an actual moth, in 1947.",
+  "Wizards prefer TypeScript: fewer cursed scrolls.",
+  "Coffee is the true source of all spellcasting.",
+  "Debug tip: consult your rubber duck familiar.",
+  "Ada Lovelace cast the first program in 1843.",
+  "Why dark mode? Light attracts bugs!",
+  "The Octocat is part demon, part mascot",
+  "Changing a lantern rune? That's a hardware ritual!",
+  "The first computer virus was summoned in 1971.",
+  "Java sorcerers wear glasses. They can't C#!",
+  "Tux once defeated a BSD daemon in combat.",
+  "The '@' rune has carried messages since 1971.",
+  "10 kinds of warlocks: those who know binary, and not.",
+  "The first website still stands at info.cern.ch.",
+  "The sorcerer went broke. Used all his cache.",
+  "Don't press F5, the ritual is delicate.",
 ];
 
-// Decorative loading bar, shown on every page load. The page is already
-// fully loaded behind it — it exists purely for the bit, and a click skips it.
+// Decorative loading ritual, shown on every page load. The page is already
+// fully loaded behind it; any click or key skips it.
 export function initLoadingScreen() {
   const screen = document.getElementById('loading-screen');
   if (!screen) return;
@@ -209,50 +207,40 @@ export function initLoadingScreen() {
   const bar = screen.querySelector<HTMLElement>('[data-loader-bar]')!;
   const pcts = screen.querySelectorAll<HTMLElement>('[data-loader-pct]');
   const fillText = screen.querySelector<HTMLElement>('[data-loader-fill-text]')!;
-  const caption = screen.querySelector<HTMLElement>('[data-loader-caption]');
+  const canvas = screen.querySelector<HTMLCanvasElement>('[data-loader-ritual]')!;
+  const draw = createRitual(canvas);
 
-  // Experience timing: bar fills while the visitor reads the fact (~4 words/s
-  // average reading speed); the "it was already loaded" punchline reveals
-  // midway so it can be read before the bar completes — no extra wait at the
-  // end. Click anywhere skips.
-  const DURATION = 4000;
-  const PUNCHLINE_AT = 50; // % progress where the caption reveals
-  const FADE = 300;
+  const DURATION = 2200;
+  const FADE = 350;
   const start = performance.now();
   let finished = false;
 
   const finish = () => {
     if (finished) return;
     finished = true;
-    screen.style.transition = `opacity ${FADE}ms linear`;
-    screen.style.opacity = '0';
+    window.removeEventListener('keydown', finish);
+    screen.style.pointerEvents = 'none';
+    screen.classList.add('loader-done'); // circle bursts outward while it fades
     setTimeout(() => screen.remove(), FADE);
   };
 
-  if (debugLoop) {
-    // styling mode: punchline always visible, no skipping
-    caption?.classList.remove('opacity-0');
-  } else {
-    // impatient visitors can bail at any point
+  if (!debugLoop) {
     screen.style.cursor = 'pointer';
     screen.addEventListener('click', finish);
+    window.addEventListener('keydown', finish);
   }
 
   const tick = (now: number) => {
     if (finished) return;
-    const elapsed = ((now - start) / DURATION) * 100;
-    const progress = debugLoop ? elapsed % 100 : Math.min(100, elapsed);
+    const elapsed = Math.max(0, now - start) / DURATION;
+    const t = debugLoop ? elapsed % 1 : Math.min(1, elapsed);
+    const progress = Math.round(t * 100);
     bar.style.width = `${progress}%`;
     fillText.style.clipPath = `inset(0 ${100 - progress}% 0 0)`;
-    pcts.forEach((el) => { el.textContent = `${Math.round(progress)}%`; });
-    if (!debugLoop && progress >= PUNCHLINE_AT) {
-      caption?.classList.remove('opacity-0');
-    }
-    if (debugLoop || progress < 100) {
-      requestAnimationFrame(tick);
-    } else {
-      finish();
-    }
+    pcts.forEach((el) => { el.textContent = `${progress}%`; });
+    draw(t, now - start);
+    if (t < 1) requestAnimationFrame(tick);
+    else finish();
   };
   requestAnimationFrame(tick);
 }

@@ -1,8 +1,62 @@
 [
-  { "name": "STR", "value": "14", "description": "Palma enjoys doing physical exercise regularly such as going to the gym!" },
-  { "name": "INT", "value": "8", "description": "A very smort boy!" },
-  { "name": "DEX", "value": "18", "description": "Vim enjoyer, fingers move faster than the compiler can complain. (he wishes)" },
-  { "name": "WIS", "value": "3", "description": "Once made a 'Arroz de Pato' (a traditional portuguese dish which roughly translates to Duck Rice) without any Rice or Duck..." },
-  { "name": "CON", "value": "10", "description": "Immune to caffeine crashes (lie)." },
-  { "name": "CHA", "value": "14", "description": "Believes himself to be easy going and somewhat funny, but for the life of his do not ask him to tell a joke on the spot." }
+  {
+    "name": "STR", "value": "14",
+    "description": "Palma enjoys doing physical exercise regularly such as going to the gym!",
+    "rolls": {
+      "crit": "Deadlifts the entire monolith. Microservices fall out.",
+      "pass": "Opens the jam jar on the first try. The tavern applauds.",
+      "fail": "The gym membership was, in fact, only a membership.",
+      "fumble": "Pulls a muscle lifting a coffee mug."
+    }
+  },
+  {
+    "name": "INT", "value": "8",
+    "description": "A very smort boy!",
+    "rolls": {
+      "crit": "Understands a regex he wrote six months ago.",
+      "pass": "Reads the error message. The error message was right.",
+      "fail": "Blames DNS. It was a typo.",
+      "fumble": "Googles his own error and finds his own unanswered question."
+    }
+  },
+  {
+    "name": "DEX", "value": "18",
+    "description": "Vim enjoyer, fingers move faster than the compiler can complain. (he wishes)",
+    "rolls": {
+      "crit": "ciw, dt), and the refactor is done. Nobody saw his hands move.",
+      "pass": "Exits Vim on the first attempt.",
+      "fail": "Types :wq into the team chat.",
+      "fumble": "Caps Lock was on. In normal mode. All is lost."
+    }
+  },
+  {
+    "name": "WIS", "value": "3",
+    "description": "Once made a 'Arroz de Pato' (a traditional portuguese dish which roughly translates to Duck Rice) without any Rice or Duck...",
+    "rolls": {
+      "crit": "Does NOT deploy on a Friday. Bards will sing of this.",
+      "pass": "Remembers the rice. Forgets the duck.",
+      "fail": "Pushes to main. It's just a small change.",
+      "fumble": "Arroz de Pato, again. Still no rice. Still no duck."
+    }
+  },
+  {
+    "name": "CON", "value": "10",
+    "description": "Immune to caffeine crashes (lie).",
+    "rolls": {
+      "crit": "Third coffee of the day, and his hands are perfectly still.",
+      "pass": "Survives the stand-up without a yawn.",
+      "fail": "The caffeine crash arrives. He denies it.",
+      "fumble": "Decaf. Someone gave him decaf."
+    }
+  },
+  {
+    "name": "CHA", "value": "14",
+    "description": "Believes himself to be easy going and somewhat funny, but for the life of his do not ask him to tell a joke on the spot.",
+    "rolls": {
+      "crit": "Tells a joke on the spot. It actually lands.",
+      "pass": "Gets a polite chuckle and quits while ahead.",
+      "fail": "Explains the joke. Then explains it again.",
+      "fumble": "Asked for a joke. Recites the changelog."
+    }
+  }
 ]

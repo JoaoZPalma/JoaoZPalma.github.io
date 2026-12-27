@@ -2,7 +2,7 @@
 
 Single-page portfolio. **Astro + Tailwind CSS v4 + vanilla TypeScript.**
 No React, no runtime framework — the build ships static HTML, one CSS file,
-and ~10 kB of plain JS (3.6 kB gzipped).
+and ~22 kB of plain JS (8.5 kB gzipped).
 
 Rewritten from Next.js/React in June 2026 (branch `astro-rewrite`). Goals:
 fast page, easy edits after months away, content separated from markup.
@@ -16,11 +16,12 @@ fast page, easy edits after months away, content separated from markup.
 | Add a book review | New `.md` file in `src/notes/tomes/` — same plus `author`, `rating` (potions, halves ok), `tags`, `cover` (image in public/). Potion sprites: `/potion-{full,half,empty}.png` |
 | Add/edit a FAQ entry | `src/data/faq.json` (answer = HTML string) |
 | Change inventory items | `src/data/inventory.json` (max 48 items: desktop grid 8×6, mobile 6×8) |
-| Change the D&D stats | `src/data/stats.json` |
+| Change the D&D stats or roll jokes | `src/data/stats.json` (`rolls`: crit / pass / fail / fumble) |
+| Change the link preview card | `scripts/make-og.py`, then run it (writes `public/og.png`). Title and description: `Layout.astro` |
 | Change bio / headings / layout | `src/pages/index.astro` |
 | Change colors / theme palettes | `@theme` + `.alternate-colors` blocks in `src/styles/global.css` |
 | Change loading-screen jokes | `LOADING_FACTS` in `src/scripts/widgets.ts` |
-| Style the loading bar | Open site with `?loader` — bar loops forever, ignores session skip |
+| Style the loading bar | Open site with `?loader` — ritual loops forever |
 | Add a sound | Drop file in `public/sounds/`, register it in `SOUNDS` in `src/scripts/sound.ts` |
 | Add a new popup window | Add `<Panel id="x" title="X">` in `index.astro` + a button with `data-panel-toggle="x"` |
 
@@ -83,8 +84,8 @@ src/
                          4 weights), color tokens (@theme), dark palette
                          (.alternate-colors), sprite animations (crow, chest,
                          eye), popUp/popDown keyframes, custom scrollbars.
-scripts/make-sprites.py  Draws the hover sprite sheets (grimoire, lantern,
-                         speaker) into public/. Rerun after editing it.
+scripts/make-sprites.py  Draws the sprite sheets (grimoire, lantern, speaker,
+                         d20) into public/. Rerun after editing it.
 public/                  Static assets served at / (images, sounds/, fonts/)
 .github/workflows/deploy.yml  Push to main -> build -> GitHub Pages
 ```
@@ -105,11 +106,16 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   `theme: 'dark' | 'light'`; restored by an inline script in `<head>`
   before first paint (no flash).
 - **Loading screen is a joke.** The site is fully loaded behind it. Shown on
-  every page load: bar fills over 4 s (fact-reading time), then the punchline
-  caption ("actually loaded in 0.1s") reveals with the real load time, holds
-  2 s, fades. Click anywhere skips. Knobs: `DURATION`/`HOLD`/`FADE` in
-  `initLoadingScreen` (`src/scripts/widgets.ts`). Skipped entirely under
+  every page load: over 2.2 s a summoning circle lights up on a 96px canvas
+  (`ritual.ts`) and the grimoire opens, then it all fades. Any click or key
+  skips it. Knobs: `DURATION`/`FADE` in `initLoadingScreen`
+  (`src/scripts/widgets.ts`). Skipped entirely under
   `prefers-reduced-motion`, which also stills animations (`global.css`).
+- **Stat rolls**: `data-roll="WIS"` buttons roll a d20 + D&D modifier against
+  DC 10 (`roll.ts`); natural 20 and 1 always win. One shared `RollCard`.
+- **Vim keys** (`vim.ts`): h/j/k/l move focus to the nearest control in the top
+  window or page, else scroll; `:` opens `VimBar`. `:set novim` is remembered
+  in localStorage `vim-keys`. New ex commands go in `run()`.
 - **Mobile vs desktop are separate markup trees** (Tailwind `md:` show/hide),
   same as the original React version. When changing main-page content,
   remember to update both the mobile and the desktop block in `index.astro`.
@@ -119,6 +125,14 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   popups), `border-6` interactive chunks (buttons, list items, inventory
   grid, header dividers), `border-4` details (tooltips, thumbnails, small
   controls). Don't introduce other widths.
+- **Border color**: `darker_secondary` for window frames and header dividers
+  only; everything inside a window uses `secondary`.
+- **Shared styles** in `global.css`: `.tab`/`.tab-bar` (scripts only flip
+  `aria-selected`), `.link` (wavy on hover), and one global focus ring.
+  Buttons and clickable cards: `bg-darker_primary`, `hover:bg-lighter_button`.
+  No blurred shadows, no rounded corners.
+- **Near-black logos** need an entry in the dark-theme `invert` list in
+  `global.css`, or they vanish on dark cells.
 - **Title shadows**: hard pixel offsets only (`text-shadow: NpxNpx 0 var(--color-…)`,
   no blur), 4px main title / 3px subtitles / 2px small headings. Only on
   backgrounds lighter than the text (skip the darker_primary header bars).

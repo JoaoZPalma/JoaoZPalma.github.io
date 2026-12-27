@@ -18,8 +18,6 @@ export function initQuestLog() {
       tabs.forEach((t) => {
         const on = t.dataset.tab === name;
         t.setAttribute('aria-selected', String(on));
-        t.classList.toggle('bg-darker_primary', on);
-        t.classList.toggle('opacity-50', !on);
       });
       panels.forEach((p) => p.classList.toggle('hidden', p.dataset.tabPanel !== name));
       if (scroller) scroller.scrollTop = 0;

@@ -4,7 +4,9 @@
 Run from the repo root:  python3 scripts/make-sprites.py   (needs Pillow)
 Frames are laid out left to right. The CSS that plays them is in global.css.
 """
+import math
 import re
+from itertools import combinations
 from PIL import Image
 
 PUB = 'public/'
@@ -269,3 +271,64 @@ sheet([draw(off, on), draw(off, inner), draw(off, on), draw(off, outer)], 'speak
 
 off, muted = cells('Speaker-Crossed.svg')  # shakes its head: there is 1px to spare each side
 sheet([draw(off, muted), draw(off - 1, muted), draw(off, muted), draw(off + 1, muted)], 'speaker-off.webp')
+
+
+# --- d20: a real icosahedron, flat-shaded onto 48x48 pixels. Frame 0 is the
+# resting pose (one face to the viewer, for the number); 0-7 loop as a tumble. ---
+def icosahedron():
+    g = (1 + math.sqrt(5)) / 2
+    v = [p for a in (-1, 1) for b in (-g, g) for p in ((0, a, b), (a, b, 0), (b, 0, a))]
+    faces = [t for t in combinations(range(12), 3) if all(abs(math.dist(v[i], v[j]) - 2) < 1e-6 for i, j in combinations(t, 2))]
+    return v, faces
+
+
+def turn(p, axis, a):
+    """Rodrigues' rotation of p around a unit axis."""
+    c, s = math.cos(a), math.sin(a)
+    d = sum(x * y for x, y in zip(p, axis)) * (1 - c)
+    cross = (axis[1] * p[2] - axis[2] * p[1], axis[2] * p[0] - axis[0] * p[2], axis[0] * p[1] - axis[1] * p[0])
+    return tuple(x * c + k * s + n * d for x, k, n in zip(p, cross, axis))
+
+
+def unit(p):
+    n = math.sqrt(sum(x * x for x in p))
+    return tuple(x / n for x in p)
+
+
+def d20():
+    v, faces = icosahedron()
+    # bring the first face to the front, one corner straight up
+    n = unit([sum(v[i][k] for i in faces[0]) for k in range(3)])
+    axis, ang = unit((n[1], -n[0], 0)), math.acos(n[2])
+    v = [turn(p, axis, ang) for p in v]
+    top = v[faces[0][0]]
+    v = [turn(p, (0, 0, 1), math.pi / 2 - math.atan2(top[1], top[0])) for p in v]
+    tones, light = ('#3d1c3a', '#4f2549', '#67305e', '#7f3f74', '#9a5389'), unit((-0.5, 0.75, 0.9))
+    frames = []
+    for f in range(8):
+        w = [turn(p, unit((0.8, 0.45, 0.4)), f * math.pi / 4) for p in v]
+        im, ids = Image.new('RGBA', (48, 48)), {}
+        for t in faces:
+            a, b, c = (w[i] for i in t)
+            m = unit([a[k] + b[k] + c[k] for k in range(3)])
+            if m[2] <= 0:
+                continue
+            tone = tones[min(4, max(0, int((sum(x * y for x, y in zip(m, light)) + 0.35) * 3.7)))]
+            for y in range(48):
+                for x in range(48):
+                    px, py = (x - 23.5) / 12, (23.5 - y) / 12
+                    s = [(q[0] - p[0]) * (py - p[1]) - (q[1] - p[1]) * (px - p[0]) for p, q in ((a, b), (b, c), (c, a))]
+                    if min(s) >= 0 or max(s) <= 0:
+                        ids[x, y] = t
+                        put(im, x, y, tone)
+        for (x, y), t in ids.items():
+            near = [ids.get((x + a, y + b)) for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+            if None in near:
+                put(im, x, y, '#1d1314')
+            elif near[0] != t or near[1] != t:
+                put(im, x, y, F if t != faces[0] and faces[0] not in near else E)
+        frames.append(im)
+    return frames
+
+
+sheet(d20(), 'd20.webp')

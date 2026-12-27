@@ -18,8 +18,6 @@ export function initNotes() {
         tabs.forEach((t) => {
           const active = t === tab;
           t.setAttribute('aria-selected', String(active));
-          t.classList.toggle('bg-primary', active);
-          t.classList.toggle('bg-darker_primary', !active);
         });
         panels.forEach((p) => p.classList.toggle('hidden', p.dataset.notesTabPanel !== key));
       });

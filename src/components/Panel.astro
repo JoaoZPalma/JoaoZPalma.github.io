@@ -35,7 +35,7 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
         <h1 class="text-[min(2.25rem,8vw)] text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
         <button
           data-panel-close
-          class="shrink-0 size-16 border-6 border-darker_secondary bg-darker_primary text-darker_secondary text-4xl leading-none flex items-center justify-center cursor-pointer hover:bg-black/15"
+          class="shrink-0 size-16 border-6 border-secondary bg-darker_primary text-darker_secondary text-4xl leading-none flex items-center justify-center cursor-pointer hover:bg-lighter_button transition-colors"
           style="font-family: AtlantisText; font-weight: 900;"
           aria-label={`Close ${title}`}
         >
@@ -43,7 +43,7 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
         </button>
       </div>
       {centered ? (
-        <div class="flex-1 flex items-center justify-center overflow-y-auto">
+        <div class="flex-1 min-h-0 flex flex-col overflow-y-auto">
           <slot />
         </div>
       ) : (
@@ -74,7 +74,7 @@ const { id, title, pos = 'default', overflow = false, centered = false } = Astro
           <h1 class="text-[42px] text-darker_secondary" style="font-family: AtlantisText; font-weight: 900;">{title}</h1>
           <button
             data-panel-close
-            class="shrink-0 size-[74px] mr-4 border-6 border-darker_secondary bg-darker_primary text-darker_secondary text-[42px] leading-none flex items-center justify-center cursor-pointer hover:bg-black/15"
+            class="shrink-0 size-[74px] mr-4 border-6 border-secondary bg-darker_primary text-darker_secondary text-[42px] leading-none flex items-center justify-center cursor-pointer hover:bg-lighter_button transition-colors"
             style="font-family: AtlantisText; font-weight: 900;"
             aria-label={`Close ${title}`}
           >

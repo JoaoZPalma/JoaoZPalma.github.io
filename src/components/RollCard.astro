@@ -1,0 +1,23 @@
+---
+// Result card for the stat rolls. Behavior in scripts/roll.ts. The die is
+// public/d20.webp (8 frames; frame 0 is the resting face).
+---
+
+<div
+  data-roll-card
+  role="status"
+  aria-live="polite"
+  class="hidden fixed z-[95] left-1/2 -translate-x-1/2 bottom-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 w-[min(22rem,calc(100vw-2rem))]
+    border-6 border-secondary bg-darker_primary text-darker_secondary text-center px-4 pt-3 pb-4 cursor-pointer"
+  style="font-family: AtlantisText;"
+>
+  <p data-roll-title class="text-3xl uppercase" style="font-weight: 700;"></p>
+  <p data-roll-about class="md:hidden text-lg leading-tight italic" style="font-weight: 400;"></p>
+  <div class="relative size-36 mx-auto my-2" aria-hidden="true">
+    <div data-roll-die class="d20"></div>
+    <span data-roll-number class="absolute inset-0 flex items-center justify-center text-3xl leading-none text-[#ffd98a]" style="font-weight: 900;"></span>
+  </div>
+  <p data-roll-sum class="text-2xl" style="font-weight: 400;"></p>
+  <p data-roll-verdict class="text-3xl leading-tight" style="font-weight: 700;"></p>
+  <p data-roll-line class="text-xl leading-snug mt-1" style="font-weight: 400;"></p>
+</div>

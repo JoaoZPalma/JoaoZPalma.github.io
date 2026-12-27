@@ -42,17 +42,13 @@ const tabs = [
   <div data-notes-list>
     <section class="h-full overflow-y-auto pb-32 flex flex-col items-center">
       <!-- Tabs -->
-      <div class="flex gap-4 mt-6" role="tablist" aria-label="Note categories">
+      <div class="tab-bar" role="tablist" aria-label="Note categories">
         {tabs.map((tab, i) => (
           <button
             data-notes-tab={tab.key}
             role="tab"
             aria-selected={i === 0 ? 'true' : 'false'}
-            class:list={[
-              'text-darker_secondary text-2xl px-4 py-0.5 border-4 border-secondary transition-all hover:cursor-pointer hover:bg-lighter_button focus:outline-none focus:ring-2 focus:ring-primary',
-              i === 0 ? 'bg-primary' : 'bg-darker_primary',
-            ]}
-            style="font-family: AtlantisText; font-weight: 700;"
+            class="tab"
           >
             {tab.label}
           </button>
@@ -60,16 +56,16 @@ const tabs = [
       </div>
 
       {tabs.map((tab, i) => (
-        <div data-notes-tab-panel={tab.key} class:list={['w-full max-w-2xl flex flex-col gap-4 mt-8', i !== 0 && 'hidden']}>
+        <div data-notes-tab-panel={tab.key} class:list={['w-full max-w-2xl flex flex-col gap-4 mt-6', i !== 0 && 'hidden']}>
           {tab.items.length === 0 && (
-            <p class="text-darker_secondary text-2xl text-center opacity-70" style="font-family: AtlantisText; font-weight: 400;">
+            <p class="text-darker_secondary text-2xl text-center" style="font-family: AtlantisText; font-weight: 400;">
               Nothing inscribed here yet...
             </p>
           )}
           {tab.items.map((entry) => (
             <button
               data-note-open={entry.id}
-              class="border-6 border-secondary bg-darker_primary transition-all duration-200 shadow-lg w-full text-left text-darker_secondary text-3xl focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg flex flex-col items-start p-4 hover:bg-lighter_button hover:border-darker_secondary hover:cursor-pointer"
+              class="border-6 border-secondary bg-darker_primary transition-colors w-full text-left text-darker_secondary text-3xl flex flex-col items-start p-4 hover:bg-lighter_button hover:cursor-pointer"
               style="font-family: AtlantisText; font-weight: 700;"
               aria-label={`Read ${tab.key === 'tomes' ? 'book review' : 'note'}: ${entry.data.title}, created on ${fmtDate(entry.data.date)}`}
             >
@@ -90,7 +86,7 @@ const tabs = [
                   {tab.key === 'tomes' && entry.data.tags.length > 0 && (
                     <span class="flex flex-wrap gap-2 mt-2">
                       {entry.data.tags.map((tag) => (
-                        <span class="text-darker_secondary text-sm border-2 border-secondary bg-primary px-1.5 py-0.5 whitespace-nowrap" style="font-family: AtlantisText; font-weight: 700;">
+                        <span class="text-darker_secondary text-base border-4 border-secondary bg-primary px-2 py-0.5 whitespace-nowrap" style="font-family: AtlantisText; font-weight: 700;">
                           {tag}
                         </span>
                       ))}
@@ -109,7 +105,7 @@ const tabs = [
                       ))}
                     </span>
                   )}
-                  <span class="text-lg mt-2 opacity-70" style="font-family: AtlantisText; font-weight: 400;">
+                  <span class="text-lg mt-2" style="font-family: AtlantisText; font-weight: 400;">
                     {entry.data.author ? `${entry.data.author} · ${fmtDate(entry.data.date)}` : fmtDate(entry.data.date)}
                   </span>
                 </span>
@@ -130,7 +126,7 @@ const tabs = [
           <section class="h-full overflow-y-auto pb-32 flex flex-col">
             <button
               data-note-back
-              class="self-start mt-2 ml-2 text-darker_secondary text-2xl px-3 py-1 border-4 border-secondary bg-darker_primary hover:bg-lighter_button transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
+              class="self-start mt-2 ml-2 text-darker_secondary text-2xl px-3 py-1 border-4 border-secondary bg-darker_primary hover:bg-lighter_button transition-colors cursor-pointer"
               style="font-family: AtlantisText; font-weight: 700;"
               aria-label="Back to notes list"
             >
@@ -145,7 +141,7 @@ const tabs = [
                 {entry.data.tags.length > 0 && (
                   <div class="flex gap-2 -mt-4 mb-2">
                     {entry.data.tags.map((tag) => (
-                      <span class="text-darker_secondary text-lg border-4 border-secondary bg-darker_primary px-2 py-0.5" style="font-family: AtlantisText; font-weight: 700;">
+                      <span class="text-darker_secondary text-base border-4 border-secondary bg-darker_primary px-2 py-0.5" style="font-family: AtlantisText; font-weight: 700;">
                         {tag}
                       </span>
                     ))}
@@ -182,12 +178,12 @@ const tabs = [
 
             <div class="flex-1 mb-6">
               <div
-                class="text-darker_secondary text-2xl leading-relaxed [&>p]:mb-4 [&_a]:underline [&_a]:decoration-2 [&_em]:italic"
+                class="prose-links text-darker_secondary text-2xl leading-relaxed [&>p]:mb-4 [&_em]:italic"
                 style="font-family: AtlantisText; font-weight: 400;"
               >
                 <Content />
               </div>
-              <div class="text-darker_secondary text-lg mt-6 opacity-70" style="font-family: AtlantisText; font-weight: 400;">
+              <div class="text-darker_secondary text-lg mt-6" style="font-family: AtlantisText; font-weight: 400;">
                 Created: {fmtDate(entry.data.date)}
               </div>
             </div>
@@ -196,7 +192,7 @@ const tabs = [
               <button
                 data-note-prev={index > 0 ? tab.items[index - 1].id : undefined}
                 disabled={index === 0}
-                class="text-darker_secondary text-2xl px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button hover:opacity-100 transition-all hover:cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
+                class="text-darker_secondary text-2xl px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button transition-colors hover:cursor-pointer"
                 style="font-family: AtlantisText; font-weight: 700;"
                 aria-label="Go to previous note"
               >
@@ -208,7 +204,7 @@ const tabs = [
               <button
                 data-note-next={index < tab.items.length - 1 ? tab.items[index + 1].id : undefined}
                 disabled={index === tab.items.length - 1}
-                class="text-darker_secondary text-2xl px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button hover:opacity-100 transition-all hover:cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg"
+                class="text-darker_secondary text-2xl px-4 py-1 border-4 border-secondary bg-darker_primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lighter_button transition-colors hover:cursor-pointer"
                 style="font-family: AtlantisText; font-weight: 700;"
                 aria-label="Go to next note"
               >

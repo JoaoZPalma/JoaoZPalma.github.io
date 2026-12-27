@@ -1,5 +1,9 @@
 ---
 import '../styles/global.css';
+
+const title = "João Palma | Palma's Eldritch Codex";
+const description = 'Full-stack developer and code warlock. Laravel, Vue and Kubernetes, bound in an RPG character sheet.';
+const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
 ---
 
 <!doctype html>
@@ -7,8 +11,18 @@ import '../styles/global.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Palma's Portfolio</title>
-    <meta name="description" content="Welcome to Palma's Portfolio" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Palma's Eldritch Codex: a pixel-art character sheet with a portrait of João in a wizard hat" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="preload" href="/fonts/AtlantisText-Regular.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/fonts/AtlantisText-Bold.ttf" as="font" type="font/ttf" crossorigin />

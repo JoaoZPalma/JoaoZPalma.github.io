@@ -75,6 +75,8 @@ export function isOpen(panel: HTMLElement): boolean {
   return openStack.includes(panel);
 }
 
+export const topPanel = (): HTMLElement | undefined => openStack[openStack.length - 1];
+
 export function openPanel(panel: HTMLElement) {
   if (isOpen(panel)) return;
   if (document.activeElement instanceof HTMLElement) openers.set(panel, document.activeElement);
