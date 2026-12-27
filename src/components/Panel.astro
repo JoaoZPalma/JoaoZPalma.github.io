@@ -5,6 +5,8 @@
 interface Props {
   id: string;
   title: string;
+  /** Its own address (src/data/pages.ts) */
+  path: string;
   /** Desktop spawn position: default | left | middle | right */
   pos?: string;
   overflow?: boolean;
@@ -13,10 +15,10 @@ interface Props {
   /** Desktop: room for two columns on big screens (.quest-side in global.css) */
   wide?: boolean;
 }
-const { id, title, pos = 'default', overflow = false, centered = false, wide = false } = Astro.props;
+const { id, title, path, pos = 'default', overflow = false, centered = false, wide = false } = Astro.props;
 ---
 
-<div data-panel={id} data-pos={pos} class="hidden">
+<div data-panel={id} data-path={path} data-pos={pos} class="hidden">
   <!-- Mobile: fullscreen modal -->
   <div class="md:hidden">
     <div class="fixed inset-0 z-40 bg-black/50" style="touch-action: none;"></div>

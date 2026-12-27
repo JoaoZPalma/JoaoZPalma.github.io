@@ -18,12 +18,12 @@ fast page, easy edits after months away, content separated from markup.
 | Change inventory items | `src/data/inventory.json` (max 48 items: desktop grid 8×6, mobile 6×8) |
 | Change the D&D stats or roll jokes | `src/data/stats.json` (`rolls`: crit / pass / fail / fumble) |
 | Change the link preview card | `scripts/make-og.py`, then run it (writes `public/og.png`). Title and description: `Layout.astro` |
-| Change bio / headings / layout | `src/pages/index.astro` |
+| Change bio / headings / layout | `src/pages/[...path].astro` |
 | Change colors / theme palettes | `@theme` + `.alternate-colors` blocks in `src/styles/global.css` |
 | Change loading-screen jokes | `LOADING_FACTS` in `src/scripts/widgets.ts` |
 | Style the loading bar | Open site with `?loader` — it loops forever |
 | Add a sound | Drop file in `public/sounds/`, register it in `SOUNDS` in `src/scripts/sound.ts` |
-| Add a new popup window | Add `<Panel id="x" title="X">` in `index.astro` + a button with `data-panel-toggle="x"` |
+| Add a new popup window | Add `<Panel id="x" title="X" path="/x/">` in `[...path].astro`, its address in `src/data/pages.ts`, + a button with `data-panel-toggle="x"` |
 
 Deploy = push to `main`. GitHub Actions builds and publishes to GitHub Pages
 (`.github/workflows/deploy.yml`). No manual deploy step.
@@ -34,7 +34,7 @@ Local dev: `npm run dev` · build: `npm run build` · preview build: `npm run pr
 
 ```
 src/
-  pages/index.astro      The whole page: header, bio, stats, artifacts,
+  pages/[...path].astro      The whole page: header, bio, stats, artifacts,
                          panel declarations, and the single <script> that
                          wires up all behavior modules.
   layouts/Layout.astro   <head>: fonts preload, favicon, inline pre-paint
@@ -168,7 +168,7 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   in localStorage `vim-keys`. New ex commands go in `run()`.
 - **Mobile vs desktop are separate markup trees** (Tailwind `md:` show/hide),
   same as the original React version. When changing main-page content,
-  remember to update both the mobile and the desktop block in `index.astro`.
+  remember to update both the mobile and the desktop block in `[...path].astro`.
 - **Tooltips** (inventory desktop) are pure CSS `group-hover` /
   `group-focus` / `group-has-[:focus-visible]` — no JS.
 - **Border scale is 3 tiers**: `border-16` outer frames (main card, desktop
@@ -190,6 +190,14 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   used by the title, description and JSON-LD in `Layout.astro` and by
   `/llms.txt`. `/sitemap.xml` is built too; `public/robots.txt` points to it.
   Only the page title is an `<h1>`.
+- **Every view has an address** (`src/data/pages.ts`): windows, quest tabs, map
+  places and notes. Each is built as the same page with its own title and
+  description; `links.ts` opens the right window and follows the visitor. A new
+  note or place gets its page by itself; a new window needs an entry there and a
+  `path` on its `Panel`. Back undoes opening, never tab changes. Escape fires a
+  cancelable `back` on the window first, which `notes.ts` uses to leave a note.
+- **Windows open ready**: their images load with the page (no `loading="lazy"`)
+  and `initPreload` fetches the ones only CSS uses.
 - **No layout shift**: inline styles name `AtlantisText, AtlantisFallback`. The
   second is a system font sized like the first (`global.css`), so late fonts
   move nothing. Keep both names, and give images a size.

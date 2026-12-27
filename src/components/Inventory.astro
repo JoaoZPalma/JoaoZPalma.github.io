@@ -54,7 +54,7 @@ const grid = ({ cols, rows }: { cols: number; rows: number }) =>
                       aria-label={`${item.alt}: ${item.tooltip} (opens in a new tab)`}
                       class="flex items-center justify-center w-full h-full focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-darker_secondary focus-visible:shadow-none"
                     >
-                      <img src={item.image} alt="" width="32" height="32" class="w-10 h-10 object-contain" loading="lazy" />
+                      <img src={item.image} alt="" width="32" height="32" class="w-10 h-10 object-contain" fetchpriority="low" />
                     </a>
                   )}
                   <span
@@ -98,7 +98,7 @@ const grid = ({ cols, rows }: { cols: number; rows: number }) =>
                     aria-label={`${item.alt}: ${item.tooltip} (opens in a new tab)`}
                     class="flex items-center justify-center w-full h-full focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-darker_secondary focus-visible:shadow-none"
                   >
-                    <img src={item.image} alt="" width="64" height="64" class="w-14 h-14 object-contain" loading="lazy" />
+                    <img src={item.image} alt="" width="64" height="64" class="w-14 h-14 object-contain" fetchpriority="low" />
                   </a>
                 )}
                 <span

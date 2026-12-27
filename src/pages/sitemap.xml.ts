@@ -1,9 +1,9 @@
 import type { APIRoute } from 'astro';
+import { getPages } from '../data/pages';
 
-// One page, stamped with the day it was built.
-export const GET: APIRoute = ({ site }) =>
+export const GET: APIRoute = async ({ site }) =>
   new Response(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${site}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>
+${(await getPages()).map((page) => `  <url><loc>${new URL(page.path, site)}</loc></url>`).join('\n')}
 </urlset>
 `, { headers: { 'Content-Type': 'application/xml' } });

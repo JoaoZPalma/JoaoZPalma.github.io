@@ -4,7 +4,10 @@
 // is a tab with a list of places. The Panel slot renders twice (mobile +
 // desktop), so everything is scoped per .questlog-root.
 import { playSound } from './sound';
+import { setPath } from './links';
 import { prefersReducedMotion } from './widgets';
+
+const PATHS: Record<string, string> = { experience: '/quests/', scrolls: '/scrolls/', projects: '/projects/', map: '/map/' };
 
 const wide = window.matchMedia('(min-width: 1200px)'); // same as .quest-side in global.css
 
@@ -43,6 +46,24 @@ export function initQuestLog() {
       show(entry, 'start');
     };
 
+    // The quest that a place's pin leads to
+    const questAt = (place: string) => {
+      const there = entries.filter((entry) => entry.dataset.place === place);
+      return there.find((entry) => tabOf(entry) === current()) ?? there[0];
+    };
+
+    // A shared link or the Back button (links.ts)
+    const panel = root.closest<HTMLElement>('[data-panel]')!;
+    panel.addEventListener('view', () => {
+      const path = panel.dataset.path!;
+      const [, section, place] = path.split('/');
+      const tab = Object.keys(PATHS).find((t) => PATHS[t] === `/${section}/`)!;
+      if (tab !== 'map') return select(tab);
+      pick(place || null);
+      if (!wide.matches) select('map');
+      else if (place && questAt(place)) goTo(questAt(place));
+    });
+
     root.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
 
@@ -51,12 +72,11 @@ export function initQuestLog() {
         const place = pin.dataset.pin!;
         const on = pin.getAttribute('aria-pressed') !== 'true';
         pick(on ? place : null);
+        setPath(root, on ? `/map/${place}/` : '/map/');
         playSound(on ? 'click1' : 'click2');
         if (!on) return;
         if (wide.matches) {
-          const here = entries.filter((entry) => entry.dataset.place === place);
-          const best = here.find((entry) => tabOf(entry) === current()) ?? here[0];
-          if (best) goTo(best);
+          if (questAt(place)) goTo(questAt(place));
         } else {
           // from the map to the list, or from the list back up to the map
           show(pin.matches('.quest-pin') ? all('[data-stop]').find((s) => s.dataset.stop === place) : map);
@@ -70,12 +90,14 @@ export function initQuestLog() {
         pick(entry.dataset.place!);
         playSound('click1');
         goTo(entry);
+        setPath(root, PATHS[current()]);
         return;
       }
 
       const place = target.closest<HTMLElement>('[data-show-place]')?.dataset.showPlace;
       if (place) {
         pick(place);
+        setPath(root, `/map/${place}/`);
         playSound('click1');
         if (!wide.matches) select('map');
         show(map);
@@ -85,6 +107,7 @@ export function initQuestLog() {
       const tab = target.closest<HTMLElement>('[data-tab]');
       if (tab) {
         select(tab.dataset.tab!);
+        setPath(root, PATHS[tab.dataset.tab!]);
         playSound('click1');
         return;
       }
@@ -95,6 +118,7 @@ export function initQuestLog() {
       if (entry && wide.matches && !target.closest('a') && getSelection()?.isCollapsed) {
         const on = !entry.classList.contains('picked');
         pick(on ? entry.dataset.place! : null);
+        setPath(root, on ? `/map/${entry.dataset.place}/` : PATHS[current()]);
         playSound(on ? 'click1' : 'click2');
       }
     });

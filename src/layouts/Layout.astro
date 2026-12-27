@@ -1,14 +1,30 @@
 ---
 import '../styles/global.css';
 
-import { person, title, description } from '../data/person';
+import { person, title as siteTitle, description as about } from '../data/person';
+import type { Page } from '../data/pages';
+
+const { page } = Astro.props as { page: Page };
+const { title, description, note } = page;
+const url = new URL(page.path, Astro.site).href;
 
 // Tells Google and AI tools who the page is about.
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', '@id': `${Astro.site}#website`, url: Astro.site, name: "Palma's Illuminated Codex", alternateName: person.name, inLanguage: 'en' },
-    { '@type': 'ProfilePage', '@id': `${Astro.site}#page`, url: Astro.site, name: title, description, isPartOf: { '@id': `${Astro.site}#website` }, mainEntity: { '@id': `${Astro.site}#person` } },
+    page.path === '/'
+      ? { '@type': 'ProfilePage', '@id': `${url}#page`, url, name: siteTitle, description, isPartOf: { '@id': `${Astro.site}#website` }, mainEntity: { '@id': `${Astro.site}#person` } }
+      : { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description, isPartOf: { '@id': `${Astro.site}#website` }, about: { '@id': `${Astro.site}#person` } },
+    ...(note ? [{
+      '@type': 'BlogPosting',
+      headline: title.split(' | ')[0],
+      description,
+      datePublished: note.date.toISOString().slice(0, 10),
+      author: { '@id': `${Astro.site}#person` },
+      mainEntityOfPage: { '@id': `${url}#page` },
+      ...(note.book && { about: { '@type': 'Book', name: note.book } }),
+    }] : []),
     {
       '@type': 'Person',
       '@id': `${Astro.site}#person`,
@@ -19,7 +35,7 @@ const schema = {
       worksFor: { '@type': 'Organization', name: person.job.org },
       alumniOf: { '@type': 'CollegeOrUniversity', name: person.education.school },
       email: `mailto:${person.email}`,
-      description,
+      description: about,
       knowsAbout: person.skills,
       sameAs: person.links.map((l) => l.url),
     },
@@ -35,12 +51,12 @@ const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={Astro.site} />
+    <link rel="canonical" href={url} />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text summary" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={note ? 'article' : 'website'} />
     <meta property="og:site_name" content="Palma's Illuminated Codex" />
     <meta property="og:locale" content="en_GB" />
-    <meta property="og:url" content={Astro.site} />
+    <meta property="og:url" content={url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={card} />
@@ -53,7 +69,7 @@ const card = new URL('/og.png', Astro.site); // drawn by scripts/make-og.py
     <link rel="preload" href="/fonts/AtlantisText-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/AtlantisHeadline-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Atlantis-RegularSmallCaps.woff2" as="font" type="font/woff2" crossorigin />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
     <script is:inline>
       // Runs before paint: restore saved theme (no flash of wrong colors).
       if (localStorage.getItem('theme') === 'dark') {

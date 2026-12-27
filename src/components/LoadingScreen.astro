@@ -6,12 +6,14 @@
 // Browsers keep a page silent until a click, so on a first visit the raven asks
 // about sound before the loading starts (html.first-visit, set in Layout.astro).
 // Later visits end on "Press to enter" if the browser kept the sound back.
+// data-nosnippet: search engines once used its jokes as the site's description.
 // Timing and jokes live in scripts/widgets.ts.
 import Icon from './Icon.astro';
 ---
 
 <div
   id="loading-screen"
+  data-nosnippet
   class="fixed inset-0 bg-bg flex items-center justify-center z-[100] px-4 md:px-0"
 >
   <!-- First visit only -->

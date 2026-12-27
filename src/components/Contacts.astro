@@ -13,7 +13,7 @@ import Icon from './Icon.astro';
     "My raven delivery service is <span class="font-bold">always open.</span><br />
     Send a message!&mdash;I don't bite (much)."
   </p>
-  <img src="/contactCrow.webp" alt="Cool image of a Crow" class="max-md:order-first w-[min(75%,40vh)] md:w-[60%] max-md:aspect-[13/9] max-md:object-cover max-md:object-[80%_50%]" width="800" height="600" loading="lazy" />
+  <img src="/contactCrow.webp" alt="Cool image of a Crow" class="max-md:order-first w-[min(75%,40vh)] md:w-[60%] max-md:aspect-[13/9] max-md:object-cover max-md:object-[80%_50%]" width="1000" height="450" fetchpriority="low" />
   <p class={text} style={regular}>
     email me at: <a href="mailto:mail@joaopalma.dev" class="link">mail@joaopalma.dev</a><br />
     or <b>press the button below</b> to magically open your email app.
@@ -30,10 +30,10 @@ import Icon from './Icon.astro';
     <p class={text} style={regular}>or find me on:</p>
     <div class="flex items-center justify-center gap-4 mt-2">
       <a href="https://www.linkedin.com/in/joaozpalma/" target="_blank" rel="noopener noreferrer">
-        <img src="/linkedinIcone.webp" alt="LinkedIn" class="pixelated size-[75px] transition-transform hover:-translate-y-1" width="25" height="25" loading="lazy" />
+        <img src="/linkedinIcone.webp" alt="LinkedIn" class="pixelated size-[75px] transition-transform hover:-translate-y-1" width="25" height="25" fetchpriority="low" />
       </a>
       <a href="https://www.github.com/joaozpalma/" target="_blank" rel="noopener noreferrer">
-        <img src="/githubIcone.webp" alt="GitHub" class="pixelated size-[75px] transition-transform hover:-translate-y-1" width="25" height="25" loading="lazy" />
+        <img src="/githubIcone.webp" alt="GitHub" class="pixelated size-[75px] transition-transform hover:-translate-y-1" width="25" height="25" fetchpriority="low" />
       </a>
     </div>
   </div>

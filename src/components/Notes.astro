@@ -8,6 +8,7 @@
 // content.config.ts). Prev/Next navigates within the same tab.
 import { getCollection, render } from 'astro:content';
 import Icon from './Icon.astro';
+import { notePath } from '../data/pages';
 
 const entries = await getCollection('notes');
 const byDateDesc = (a: (typeof entries)[number], b: (typeof entries)[number]) =>
@@ -77,7 +78,7 @@ const tabs = [
                     src={entry.data.cover}
                     alt=""
                     class="w-28 h-40 object-contain border-4 border-secondary bg-primary p-0.5 pixelated self-start shrink-0"
-                    loading="lazy"
+                    fetchpriority="low"
                   />
                 )}
                 <span class="flex flex-col items-start flex-1 min-w-0">
@@ -124,7 +125,7 @@ const tabs = [
     tab.items.map((entry, index) => {
       const Content = rendered.get(entry.id);
       return (
-        <div data-note-detail={entry.id} class="hidden h-full">
+        <div data-note-detail={entry.id} data-path={notePath(entry.id)} class="hidden h-full">
           <section class="h-full overflow-y-auto pb-3 flex flex-col">
             <!-- equal sides keep the title centred in the window; phones show just the arrow, to leave it room -->
             <div class="grid grid-cols-[3rem_1fr_3rem] md:grid-cols-[8rem_1fr_8rem] items-center gap-3 mt-2 mb-6 px-2 text-darker_secondary" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
@@ -153,8 +154,8 @@ const tabs = [
                   <img
                     src={entry.data.cover}
                     alt={`Cover of ${entry.data.title}`}
-                    class="max-h-64 object-contain border-4 border-secondary bg-darker_primary p-1 pixelated"
-                    loading="lazy"
+                    class="h-64 object-contain border-4 border-secondary bg-darker_primary p-1 pixelated"
+                    fetchpriority="low"
                   />
                 )}
                 {entry.data.author && (

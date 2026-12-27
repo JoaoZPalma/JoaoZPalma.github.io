@@ -75,6 +75,11 @@ export function isOpen(panel: HTMLElement): boolean {
   return openStack.includes(panel);
 }
 
+/** Open windows, the front one last. */
+export const panels = (): readonly HTMLElement[] => openStack;
+
+const changed = () => document.dispatchEvent(new Event('panelschange')); // links.ts follows
+
 export const topPanel = (): HTMLElement | undefined => openStack[openStack.length - 1];
 
 export function openPanel(panel: HTMLElement) {
@@ -86,6 +91,7 @@ export function openPanel(panel: HTMLElement) {
   const popup = panel.querySelector<HTMLElement>('[data-popup]');
   if (popup) bringToFront(popup);
   openStack.push(panel);
+  changed();
   syncModalState();
   syncToggles(panel);
   visibleDialog(panel)?.focus({ preventScroll: true });
@@ -96,6 +102,7 @@ export function closePanel(panel: HTMLElement) {
   if (i === -1) return;
   const hadFocus = panel.contains(document.activeElement);
   openStack.splice(i, 1);
+  changed();
   syncModalState();
   syncToggles(panel);
   // Hand focus back to whatever opened the panel, unless the user moved on.
@@ -130,22 +137,30 @@ export function initPanels() {
     });
   });
 
-  // Escape closes the most recently opened panel.
+  // Escape closes the front window, unless it has a step to go back first
+  // (notes.ts cancels "back" when it leaves an open note).
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && openStack.length > 0) {
-      closePanel(openStack[openStack.length - 1]);
-    }
+    const panel = topPanel();
+    if (e.key !== 'Escape' || !panel || document.getElementById('loading-screen')) return;
+    if (panel.dispatchEvent(new Event('back', { cancelable: true }))) closePanel(panel);
   });
 
   // Crossing the mobile breakpoint swaps modal <-> windowed behavior.
   window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
     openStack.forEach(placePopup);
+    openStack.forEach((panel) => panel.dispatchEvent(new Event('view'))); // same view in the other layout
     syncModalState();
   });
 
   // Desktop popups: drag by handle, raise on click.
   document.querySelectorAll<HTMLElement>('[data-popup]').forEach((popup) => {
-    popup.addEventListener('pointerdown', () => bringToFront(popup));
+    popup.addEventListener('pointerdown', () => {
+      bringToFront(popup);
+      const i = openStack.indexOf(popup.closest<HTMLElement>('[data-panel]')!);
+      if (i === -1 || i === openStack.length - 1) return;
+      openStack.push(...openStack.splice(i, 1));
+      changed();
+    });
     makeDraggable(popup);
   });
 }

@@ -257,6 +257,23 @@ const LOADING_FACTS = [
   "Don't press F5, the glass is delicate.",
 ];
 
+// The windows' <img>s load with the page; this fetches the pictures that only
+// CSS mentions (map, pins, potions), which wait until they are on screen.
+const kept: HTMLImageElement[] = [];
+export function initPreload() {
+  const load = () => {
+    const css = Array.from(document.styleSheets, (sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText).join('')).join('')
+      + Array.from(document.querySelectorAll('[style*="url("]'), (el) => el.getAttribute('style')).join('');
+    new Set(Array.from(css.matchAll(/url\(["']?([^"')]+\.(?:webp|png))["']?\)/g), (m) => m[1])).forEach((src) => {
+      const img = new Image();
+      img.src = src;
+      kept.push(img);
+    });
+  };
+  if (document.readyState === 'complete') load();
+  else window.addEventListener('load', load);
+}
+
 // Decorative loading screen, shown on every page load. The page is already
 // fully loaded behind it; any click or key skips it.
 export function initLoadingScreen() {
@@ -348,8 +365,8 @@ export function initLoadingScreen() {
   }
 
   // First visit: the raven asks about sound, and the answer starts the loading.
-  const main = document.querySelector<HTMLElement>('main');
-  if (main) main.inert = true;
+  const behind = Array.from(document.body.children).filter((el): el is HTMLElement => el instanceof HTMLElement && el !== screen && !el.inert);
+  behind.forEach((el) => { el.inert = true; });
   const answers = screen.querySelectorAll<HTMLButtonElement>('[data-invite]');
   answers[0].focus({ preventScroll: true });
   answers.forEach((btn) => {
@@ -360,7 +377,7 @@ export function initLoadingScreen() {
       setSound(on);
       if (on) choir = unlockSound('hallelujah');
       root.classList.remove('first-visit');
-      if (main) main.inert = false;
+      behind.forEach((el) => { el.inert = false; });
       begin();
     });
   });

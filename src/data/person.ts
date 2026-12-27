@@ -17,4 +17,4 @@ export const person = {
 
 export const title = "João Palma, Full-Stack Developer | Palma's Illuminated Codex";
 export const description =
-  'João Palma is a full-stack developer in Portugal, working with Laravel, Vue and Kubernetes. Projects, experience and notes, told as a pixel-art RPG character sheet.';
+  'João Palma is a full-stack developer in Portugal who builds web apps with Laravel, Vue and Kubernetes. See the projects, experience and notes, and roll a d20.';

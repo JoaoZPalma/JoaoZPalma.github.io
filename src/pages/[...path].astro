@@ -1,5 +1,5 @@
 ---
-// PALMA'S ILLUMINATED CODEX — single-page portfolio.
+// PALMA'S ILLUMINATED CODEX — one page, built once per address.
 // Content lives in src/data/*.json; interactive behavior in src/scripts/*.ts.
 // See ARCHITECTURE.md at the repo root for the full map.
 import Layout from '../layouts/Layout.astro';
@@ -17,24 +17,33 @@ import SoundToggle from '../components/SoundToggle.astro';
 import RollCard from '../components/RollCard.astro';
 import VimBar from '../components/VimBar.astro';
 import stats from '../data/stats.json';
+import { getPages } from '../data/pages';
+
+// One page per window, map place and note (src/data/pages.ts)
+export async function getStaticPaths() {
+  return (await getPages()).map((page) => ({ params: { path: page.path.slice(1, -1) || undefined }, props: { page } }));
+}
+const { page } = Astro.props;
+const links = Object.fromEntries((await getPages()).map(({ path, title, panel }) => [path, { title, panel }]));
 ---
 
-<Layout>
+<Layout page={page}>
+  <script is:inline type="application/json" id="pages" set:html={JSON.stringify(links).replaceAll('<', '\\u003c')} />
   <LoadingScreen />
 
-  <Panel id="inventory" title="INVENTORY" pos="right" overflow>
+  <Panel id="inventory" path="/inventory/" title="INVENTORY" pos="right" overflow>
     <Inventory />
   </Panel>
-  <Panel id="contacts" title="CONTACTS" pos="right" centered>
+  <Panel id="contacts" path="/contacts/" title="CONTACTS" pos="right" centered>
     <Contacts />
   </Panel>
-  <Panel id="projects" title="QUEST LOG" pos="default" wide>
+  <Panel id="projects" path="/quests/" title="QUEST LOG" pos="default" wide>
     <Projects />
   </Panel>
-  <Panel id="faq" title="FAQ" pos="middle">
+  <Panel id="faq" path="/faq/" title="FAQ" pos="middle">
     <Faq />
   </Panel>
-  <Panel id="notes" title="NOTES" pos="left">
+  <Panel id="notes" path="/notes/" title="NOTES" pos="left">
     <Notes />
   </Panel>
 
@@ -350,6 +359,7 @@ import stats from '../data/stats.json';
   import { initRolls } from '../scripts/roll';
   import { initSecrets } from '../scripts/secrets';
   import { initHelmets } from '../scripts/helmet';
+  import { initLinks } from '../scripts/links';
   import { initVim } from '../scripts/vim';
   import {
     initThemeToggles,
@@ -359,6 +369,7 @@ import stats from '../data/stats.json';
     initHoverIcons,
     initEyes,
     initIdleIcons,
+    initPreload,
     initLoadingScreen,
   } from '../scripts/widgets';
 
@@ -378,5 +389,7 @@ import stats from '../data/stats.json';
   initHoverIcons();
   initEyes();
   initIdleIcons();
+  initPreload();
+  initLinks(); // before the loading screen lifts
   initLoadingScreen();
 </script>
