@@ -2,7 +2,7 @@
 // icon hovers, eye-follows-cursor, loading screen.
 import { playSound, preloadSound, unlockSound, fadeOut, setSound, toggleSound, isSoundEnabled, type SoundName } from './sound';
 import { createRoseWindow } from './rosewindow';
-import { burstOpen } from './reveal';
+import { burstOpen, crumble } from './reveal';
 
 const THEME_KEY = 'theme';
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -280,7 +280,7 @@ export function initLoadingScreen() {
   const screen = document.getElementById('loading-screen');
   if (!screen) return;
   // Reduce motion: the glass still lights up in place, but nothing drifts, bobs
-  // or bursts open. Many iPhones have this on, so don't skip the screen.
+  // or bursts open; it ends in golden pixels. Many iPhones have this on, so don't skip the screen.
   const calm = prefersReducedMotion();
   // Debug: open the site with ?loader to keep the bar looping forever
   // while fine-tuning its look.
@@ -320,7 +320,7 @@ export function initLoadingScreen() {
     if (choir) void choir.play().catch(() => { /* not allowed: stay quiet */ });
     else playSound('hallelujah');
     screen.style.pointerEvents = 'none';
-    if (calm) screen.animate({ opacity: [1, 0] }, { duration: 300, fill: 'forwards' }).onfinish = () => screen.remove();
+    if (calm) crumble(screen, REVEAL, () => screen.remove());
     else burstOpen(canvas, screen, REVEAL, () => screen.remove());
   };
 

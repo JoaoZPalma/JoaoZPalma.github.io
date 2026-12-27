@@ -121,7 +121,8 @@ public/                  Static assets served at / (images, sounds/, fonts/)
   skips it. Knobs: `DURATION`/`REVEAL` in `initLoadingScreen`
   (`src/scripts/widgets.ts`). Under
   `prefers-reduced-motion` (many iPhones) it stays, but calm: no dust, no
-  bobbing codex, and a short fade instead of the ring. That setting also stills
+  bobbing codex, and it crumbles into golden pixels in place (`crumble`)
+  instead of the ring. That setting also stills
   the other animations (`global.css`).
   Browsers mute a page until its first click, so a first visit starts with an
   invitation to turn sound on (`welcomed` in localStorage; `?welcome` shows it

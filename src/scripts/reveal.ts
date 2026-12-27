@@ -8,9 +8,8 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => 
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-/** Opens `screen` from the middle of `origin`, then calls `done`. */
-export function burstOpen(origin: Element, screen: HTMLElement, ms: number, done: () => void) {
-  const cell = Math.max(5, Math.round(innerWidth / 170)); // screen px per drawn pixel
+/** A canvas of big pixels over everything. */
+function pixelSheet(cell: number) {
   const w = Math.ceil(innerWidth / cell);
   const h = Math.ceil(innerHeight / cell);
   const canvas = document.createElement('canvas');
@@ -20,7 +19,49 @@ export function burstOpen(origin: Element, screen: HTMLElement, ms: number, done
   canvas.style.cssText = `position: fixed; left: 0; top: 0; width: ${w * cell}px; height: ${h * cell}px; z-index: 110; pointer-events: none; image-rendering: pixelated;`;
   document.body.append(canvas);
   const ctx = canvas.getContext('2d')!;
-  const image = ctx.createImageData(w, h);
+  return { canvas, ctx, image: ctx.createImageData(w, h), w, h };
+}
+
+/**
+ * The ending under "reduce motion": `screen` crumbles into its own dark colour,
+ * then that winks out, each pixel turning gold on its way. Pixels change in
+ * place and in no order, so nothing travels, and only a few are gold at a time.
+ */
+export function crumble(screen: HTMLElement, ms: number, done: () => void) {
+  const { canvas, ctx, image, w, h } = pixelSheet(Math.max(8, Math.round(innerWidth / 110)));
+  const dark = getComputedStyle(screen).backgroundColor.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+  const light = LIGHT.map(rgb);
+  const MIDDLE = 0.45; // all dark: the screen can go
+  const GOLD = 0.16; // how long a pixel stays gold, and so the share that are
+  const turn = Float32Array.from({ length: w * h }, () => Math.random() * (1 - GOLD));
+
+  const start = performance.now();
+  const frame = (now: number) => {
+    const t = Math.min(1, Math.max(0, now - start) / ms);
+    const leaving = t >= MIDDLE;
+    const half = leaving ? (t - MIDDLE) / (1 - MIDDLE) : t / MIDDLE;
+    if (leaving) screen.style.visibility = 'hidden';
+    turn.forEach((from, i) => {
+      const age = (half - from) / GOLD; // 0..1 while gold
+      if (age >= 0 && age < 1) {
+        const shade = Math.floor((leaving ? 1 - age : age) * 3.99); // brightens, then dies down
+        image.data.set([...light[shade], 255], i * 4);
+      } else {
+        image.data.set([...dark, age < 0 === leaving ? 255 : 0], i * 4);
+      }
+    });
+    ctx.putImageData(image, 0, 0);
+    if (t < 1) return void requestAnimationFrame(frame);
+    canvas.remove();
+    done();
+  };
+  requestAnimationFrame(frame);
+}
+
+/** Opens `screen` from the middle of `origin`, then calls `done`. */
+export function burstOpen(origin: Element, screen: HTMLElement, ms: number, done: () => void) {
+  const cell = Math.max(5, Math.round(innerWidth / 170)); // screen px per drawn pixel
+  const { canvas, ctx, image, w, h } = pixelSheet(cell);
   const light = LIGHT.map(rgb);
 
   const from = origin.getBoundingClientRect();
