@@ -21,6 +21,9 @@ const CODEX = "João Palma, Palma's Illuminated Codex";
 /** src/notes/tomes/some-book.md -> /notes/some-book/ */
 export const notePath = (id: string) => `/notes/${id.split('/').pop()}/`;
 
+/** src/projects/uc4me.md -> /projects/uc4me/ */
+export const projectPath = (id: string) => `/projects/${id}/`;
+
 const plain = (markdown: string) => {
   const text = markdown.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_#>`]/g, '').replace(/\s+/g, ' ').trim();
   return text.length > 155 ? `${text.slice(0, 155).replace(/\s\S*$/, '')}...` : text;
@@ -34,6 +37,7 @@ export async function getPages(): Promise<Page[]> {
     page('/quests/', 'projects', 'Quest Log', 'The work experience of João Palma, full-stack developer: Laravel, Vue and Kubernetes in production, freelance work and a published book.'),
     page('/scrolls/', 'projects', 'Scrolls', 'The degree and certificates of João Palma, full-stack developer: Computer Engineering, Kubernetes, DevOps, Git and front end.'),
     page('/projects/', 'projects', 'Projects', 'Projects by João Palma, full-stack developer: this pixel-art portfolio, self-hosted infrastructure, websites and university work.'),
+    ...(await getCollection('projects')).map(({ id, data }) => page(projectPath(id), 'projects', data.title, data.summary)),
     page('/map/', 'projects', 'Quest Map', 'A pixel-art map of Portugal with the places where João Palma studied and worked.'),
     ...places.map((place) =>
       page(`/map/${place.id}/`, 'projects', `${place.name} on the Quest Map`, `What João Palma, full-stack developer, did in ${place.name}, on a pixel-art map of Portugal.`)),

@@ -19,4 +19,18 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { notes };
+// One file per project that has its own page, /projects/<file name>/. Its card is
+// in src/data/projects.json, with "page" set to the file name.
+const projects = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/projects' }),
+  schema: z.object({
+    title: z.string(),
+    tagline: z.string().optional(),
+    summary: z.string(), // for search engines and link previews
+    meta: z.string(),
+    team: z.string().optional(),
+    stack: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { notes, projects };

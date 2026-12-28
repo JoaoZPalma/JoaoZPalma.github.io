@@ -12,6 +12,7 @@ fast page, easy edits after months away, content separated from markup.
 | I want to... | Edit |
 |---|---|
 | Add/edit a project | `src/data/projects.json` (description = HTML string) |
+| Give a project its own page | New `.md` file in `src/projects/` (fields in `src/content.config.ts`), and `"page": "<file name>"` on its card in `projects.json`. Address: `/projects/<file name>/` |
 | Add/edit a note | New `.md` file in `src/notes/scribbles/` — frontmatter: `title`, `date` (YYYY-MM-DD), body = markdown |
 | Add a book review | New `.md` file in `src/notes/tomes/` — same plus `author`, `rating` (potions, halves ok), `tags`, `cover` (image in public/). Potion sprites: `/potion-{full,half,empty}.png` |
 | Add/edit a FAQ entry | `src/data/faq.json` (answer = HTML string) |
@@ -92,6 +93,7 @@ scripts/make-map.py      Draws the quest map and its pins.
 scripts/make-sounds.py   Synthesises the helmet, dice and beak sounds.
 scripts/make-icons.py    Draws the button and tab icons.
 scripts/make-app-icon.py  Draws the home-screen icon and the browser tab icon.
+scripts/make-projects.py  Draws the pictures in the project pages.
 scripts/make-social.py   Draws the LinkedIn and GitHub icons.
 scripts/level-sounds.py  Sets the loudness of every sound file. Run it after
                          make-sounds.py or after adding a sound.

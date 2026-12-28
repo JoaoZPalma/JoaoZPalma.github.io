@@ -562,6 +562,155 @@ html.alternate-colors .frame-dark {
   cursor: pointer;
 }
 
+/* A project's page (src/projects/*.md). */
+.tale {
+  font: 400 1.25rem/1.45 AtlantisText, AtlantisFallback;
+}
+
+.tale h4 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tale p,
+.tale li {
+  margin-bottom: 0.75rem;
+}
+
+.tale ol,
+.tale ul {
+  padding-left: 1.75rem;
+  list-style: decimal;
+}
+
+.tale ul {
+  list-style: square;
+}
+
+.tale table {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  border: 4px solid var(--color-secondary);
+}
+
+.tale :is(th, td) {
+  padding: 0.25rem 0.5rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tale :is(th, td):first-child {
+  text-align: left;
+}
+
+@media (max-width: 359px) {
+  .tale table {
+    font-size: 1rem;
+  }
+
+  .tale :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+}
+
+.tale thead {
+  background: var(--color-darker_primary);
+}
+
+.tale .chosen {
+  background: var(--color-lighter_button);
+  font-weight: 700;
+}
+
+.tale figure {
+  width: fit-content;
+  max-width: 100%;
+  margin: 1rem auto;
+  border: 6px solid var(--color-secondary);
+  background: var(--color-darker_primary);
+  text-align: center;
+}
+
+.tale figure img {
+  width: 28rem;
+}
+
+.tale figcaption {
+  padding: 0.25rem 0.5rem;
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+/* Two machines and what travels between them. */
+.relay {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.relay-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem;
+  border: 4px solid var(--color-secondary);
+  background: var(--color-darker_primary);
+}
+
+.relay-stop img {
+  margin-bottom: 0.5rem;
+  image-rendering: pixelated;
+}
+
+.relay-stop span {
+  font-size: 1.125rem;
+}
+
+.relay-road {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+.relay-road span::after {
+  content: ' \2193';
+}
+
+.relay-road span + span::after {
+  content: ' \2191';
+}
+
+@media (min-width: 768px) {
+  .tale {
+    font-size: 1.5rem;
+  }
+
+  .relay {
+    grid-template-columns: 1fr 7rem 1fr;
+  }
+
+  .relay-road {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .relay-road span::after,
+  .relay-road span + span::after {
+    display: block;
+    content: '\2192';
+  }
+
+  .relay-road span + span::after {
+    content: '\2190';
+  }
+}
+
 /* A quest from the picked place. Drawn outside its box, so nothing shifts. */
 .quest-entry {
   scroll-margin: 1.5rem;

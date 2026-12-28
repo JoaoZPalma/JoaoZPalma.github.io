@@ -3,7 +3,8 @@
 //   experience — work history      (src/data/experience.json)
 //   education  — degree            (src/data/education.json)
 //   scrolls    — highlighted certs (src/data/certs.json)
-//   projects   — project cards     (src/data/projects.json)
+//   projects   — project cards     (src/data/projects.json), some with a page
+//                of their own       (src/projects/*.md)
 //   map        — where it happened: places.json, joined to the lists above by
 //                their `place` id. Art comes from scripts/make-map.py.
 //                On big screens it leaves its tab and stays beside the others.
@@ -11,13 +12,17 @@
 // Tab switching lives in scripts/questlog.ts. Experience/education/certs
 // show images from public/ (experience takes 1 or a 2x2 of 4); descriptions
 // are HTML strings rendered with set:html.
+import { getCollection, render } from 'astro:content';
 import projects from '../data/projects.json';
+import { projectPath } from '../data/pages';
 import experience from '../data/experience.json';
 import education from '../data/education.json';
 import certs from '../data/certs.json';
 import Icon from './Icon.astro';
 import places from '../data/places.json';
 import secrets from '../data/secrets.json';
+
+const tales = await Promise.all((await getCollection('projects')).map(async (entry) => ({ ...entry, Content: (await render(entry)).Content })));
 
 const tabs = [
   { id: 'experience', label: 'EXPERIENCE', icon: 'sword' },
@@ -170,7 +175,7 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
 
     <!-- PROJECTS -->
     <div data-tab-panel="projects" class="hidden w-full max-w-2xl">
-      <ul>
+      <ul data-project-list>
         {projects.map((project, index) => (
           <>
             <li data-entry={`projects-${index}`} data-place={project.place} class:list={['quest-entry flex items-start my-8 flex-col md:flex-row', index % 2 === 1 && 'md:flex-row-reverse']}>
@@ -195,6 +200,17 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
                   {project.title}
                 </h2>
                 <p class="text-darker_secondary text-xl md:text-2xl leading-snug mt-1" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;" set:html={project.description} />
+                {project.page && (
+                  <button
+                    type="button"
+                    data-project-open={project.page}
+                    class:list={['flex items-center gap-2 my-2 px-3 py-1 text-xl md:text-2xl text-darker_secondary border-4 border-secondary bg-darker_primary hover:bg-lighter_button transition-colors cursor-pointer', index % 2 === 0 && 'ml-auto']}
+                    style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;"
+                    aria-label={`Read the full quest: ${project.title}`}
+                  >
+                    Read the full quest<Icon name="right" />
+                  </button>
+                )}
                 {placeName(project.place) && (
                   <button type="button" data-show-place={project.place} class="place-link" aria-label={`Show ${placeName(project.place)} on the map`}>
                     <Icon name="map" /><span class="link">{placeName(project.place)}</span>
@@ -221,6 +237,34 @@ const placeName = (id?: string) => places.find((place) => place.id === id)?.name
           </>
         ))}
       </ul>
+
+      <!-- Project pages (hidden until opened; scripts/questlog.ts) -->
+      {tales.map(({ id, data, Content }) => (
+        <article data-project-detail={id} class="hidden mt-3 text-darker_secondary">
+          <div class="grid grid-cols-[3rem_1fr_3rem] md:grid-cols-[8rem_1fr_8rem] items-center gap-3 mb-4" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">
+            <button
+              type="button"
+              data-project-back
+              class="justify-self-start flex items-center gap-2 text-2xl p-2 md:px-3 md:py-1 border-4 border-secondary bg-darker_primary hover:bg-lighter_button transition-colors cursor-pointer"
+              aria-label="Back to the projects"
+            >
+              <Icon name="left" /><span class="max-md:hidden">Back</span>
+            </button>
+            <h3 class="text-3xl md:text-4xl leading-tight text-center text-balance">{data.title}</h3>
+          </div>
+          <div class="text-center text-xl leading-snug" style="font-family: AtlantisText, AtlantisFallback; font-weight: 400;">
+            {data.tagline && <p class="text-2xl italic">{data.tagline}</p>}
+            <p>{data.meta}</p>
+            {data.team && <p>{data.team}</p>}
+          </div>
+          <ul class="flex flex-wrap justify-center gap-2 mt-3 mb-5" aria-label="Built with">
+            {data.stack.map((tool) => (
+              <li class="text-base border-4 border-secondary bg-darker_primary px-2 py-0.5" style="font-family: AtlantisText, AtlantisFallback; font-weight: 700;">{tool}</li>
+            ))}
+          </ul>
+          <div class="tale prose-links"><Content /></div>
+        </article>
+      ))}
     </div>
   </section>
 

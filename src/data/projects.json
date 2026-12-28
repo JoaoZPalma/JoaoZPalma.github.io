@@ -27,7 +27,8 @@
   {
     "title": "LEI - UC4Me",
     "place": "leiria",
-    "description": "Computer vision on a <strong>Raspberry Pi</strong>, with <strong>vision-language models</strong> answering from a <strong>Flask</strong> core server.",
+    "description": "A talking assistant for <strong>people with visual impairments</strong>: a <strong>Raspberry Pi</strong> that sees, and a <strong>vision-language model</strong> that explains.",
+    "page": "uc4me",
     "image": "/ollama.webp",
     "link": "#",
     "available": false,
